@@ -10,7 +10,6 @@ export const CATS = {
   distance: 'Distances',
   science: 'Science and body',
   fermi: 'Estimates',
-  bosnia: 'Bosnia and Herzegovina',
 } as const;
 export type Pack = keyof typeof CATS;
 
@@ -24,7 +23,6 @@ export const PACK_BLURB: Record<Pack, string> = {
   distance: 'Great-circle distances between world cities',
   science: 'Elements, the human body, the numbers inside us',
   fermi: 'Back-of-the-envelope numbers',
-  bosnia: 'Rivers, peaks, towns and history of BiH',
 };
 
 const UNITS: Record<string, string> = {

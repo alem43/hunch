@@ -7,6 +7,7 @@ import { type Answer, judge, potential, glyph } from '../lib/scoring';
 import { type GameResult, type GameSpec, FIXED_LEN, LIVES, Q_SECONDS, SPEED_SECONDS, isFixed } from '../lib/game';
 import { prefetch } from '../lib/images';
 import { mulberry32 } from '../lib/rng';
+import { useCountUp } from '../lib/anim';
 
 interface Props {
   spec: GameSpec;
@@ -122,6 +123,8 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const header = spec.mode === 'pack' && spec.pack ? CATS[spec.pack] : spec.mode === 'daily' ? `Daily · No. ${spec.dailyNo}` : TITLES[spec.mode];
   const hintText = q.anchor && ('lo' in q.anchor ? `The answer is between ${bare(q.anchor.lo)} and ${fmt(q.anchor.hi)}.` : `${q.anchor.label}: ${fmt(q.anchor.value)}`);
   const hasFig = fig.status !== 'none';
+  const shown = useCountUp(q.value, !!reveal, q.kind === 'log' ? q.domain[0] : q.domain[0], q.kind === 'log');
+  const shownText = q.kind === 'log' ? fmtValue(shown === q.value ? q.value : roundSig(shown, 3), q.unit, q.kind) : fmtValue(Math.round(shown), q.unit, q.kind);
 
   const stamp = reveal && (
     <div className={`stamp ${reveal.hit ? 'hit' : 'miss'}`} key={questions.length}>
@@ -131,33 +134,41 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   );
 
   return (
-    <main className="play">
-      <header className="bar">
-        <button type="button" className="ghost" onClick={onQuit} aria-label="Leave game">✕</button>
-        <span className="bar-title">{header}</span>
-        <span className="bar-score" aria-label="score">{fmtNum(score)}</span>
-      </header>
-
-      <div className="meter">
-        {fixed && <div className="pips">{Array.from({ length: FIXED_LEN }, (_, i) => <span key={i} className={`pip ${answers[i] ? (answers[i].hit ? 'hit' : 'miss') : i === answers.length ? 'now' : ''}`}>{answers[i] ? glyph(answers[i]) : ''}</span>)}</div>}
-        {spec.mode === 'endless' && <div className="lives">{Array.from({ length: LIVES }, (_, i) => <span key={i} className={i < lives ? 'seal' : 'seal spent'} />)}<em>{lives} {lives === 1 ? 'miss' : 'misses'} left</em></div>}
-        {speed && <div className="speed-time">{Math.max(0, Math.ceil(left))}<small>s</small></div>}
-        {!speed && <div className="incense" aria-hidden="true"><span style={{ width: `${phase === 'ask' ? Math.max(0, left / Q_SECONDS) * 100 : 0}%` }} /></div>}
-      </div>
-
-      <div className={`play-grid ${hasFig ? 'with-fig' : 'no-fig'}`}>
-        {hasFig && (
-          <div className="play-media">
-            <Figure state={fig} captions={q.img.length > 1 ? q.label.split(/ – | ÷ /) : []}>{stamp}</Figure>
+    <main className="split play">
+      <section className={`split-media${hasFig ? '' : ' typeset'}`} key={`m${questions.length}`}>
+        {hasFig ? (
+          <Figure state={fig} captions={q.img.length > 1 ? q.label.split(/ – | ÷ /) : []}>{stamp}</Figure>
+        ) : (
+          <div className="type-q">
+            <small>{topicOf(q)}</small>
+            <h2>{q.text}</h2>
+            {stamp}
           </div>
         )}
+      </section>
 
-        <div className="play-panel">
-          <div className="question">
-            <small>{topicOf(q)}{fixed ? ` · ${Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of ${FIXED_LEN}` : ''}</small>
-            <h2>{q.text}</h2>
-            {!hasFig && stamp}
-          </div>
+      <section className="split-panel">
+        <header className="pbar">
+          <button type="button" className="ghost" onClick={onQuit} aria-label="Leave game">✕</button>
+          <span className="pbar-title">{header}</span>
+          <span className="pbar-score" aria-label="score">{fmtNum(score)}</span>
+        </header>
+
+        <div className="meter">
+          {fixed && <div className="pips">{Array.from({ length: FIXED_LEN }, (_, i) => <span key={i} className={`pip ${answers[i] ? (answers[i].hit ? 'hit' : 'miss') : i === answers.length ? 'now' : ''}`}>{answers[i] ? glyph(answers[i]) : ''}</span>)}</div>}
+          {spec.mode === 'endless' && <div className="lives">{Array.from({ length: LIVES }, (_, i) => <span key={i} className={i < lives ? 'seal' : 'seal spent'} />)}<em>{lives} {lives === 1 ? 'miss' : 'misses'} left</em></div>}
+          {speed && <div className="speed-time">{Math.max(0, Math.ceil(left))}<small>s</small></div>}
+          {!speed && <div className="incense" aria-hidden="true"><span style={{ width: `${phase === 'ask' ? Math.max(0, left / Q_SECONDS) * 100 : 0}%` }} /></div>}
+        </div>
+
+        <div className="panel-body" key={questions.length}>
+          {hasFig && (
+            <div className="question">
+              <small>{topicOf(q)}{fixed ? ` · ${Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of ${FIXED_LEN}` : ''}</small>
+              <h2>{q.text}</h2>
+            </div>
+          )}
+          {!hasFig && fixed && <small className="qcount">Question {Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of {FIXED_LEN}</small>}
 
           {phase === 'ask' ? (
             <section className="controls">
@@ -177,7 +188,7 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
             <section className="controls reveal">
               <div className="answer">
                 <small>Answer</small>
-                <strong>{fmt(q.value)}</strong>
+                <strong>{shownText}</strong>
                 <span>Your range {bare(reveal.lo)} – {fmt(reveal.hi)}{reveal.double ? ' · doubled' : ''}{reveal.hint ? ' · hint used' : ''}</span>
               </div>
               <RangeSlider q={q} lo={reveal.lo} hi={reveal.hi} onChange={() => {}} disabled answer={q.value} />
@@ -187,7 +198,7 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
             </section>
           )}
         </div>
-      </div>
+      </section>
     </main>
   );
 }

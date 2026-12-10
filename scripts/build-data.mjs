@@ -16,7 +16,7 @@ for (const line of readFileSync(new URL('./raw/pop.csv', import.meta.url), 'utf8
 }
 
 const countries = world
-  .filter((c) => c.unMember && pop[c.cca3] && pop[c.cca3].value >= 3_000_000 && c.area >= 10_000)
+  .filter((c) => c.cca2 !== 'BA' && c.unMember && pop[c.cca3] && pop[c.cca3].value >= 3_000_000 && c.area >= 10_000)
   .map((c) => ({
     cc: c.cca2,
     en: c.name.common,
@@ -28,7 +28,6 @@ const countries = world
   .sort((a, b) => b.pop - a.pop);
 
 // Cities for distance questions: big cities, capitals of listed countries, Bosnian towns
-const bihNames = ['Sarajevo', 'Banja Luka', 'Tuzla', 'Zenica', 'Mostar', 'Bihać', 'Tešanj', 'Doboj', 'Brčko', 'Trebinje', 'Bijeljina', 'Travnik', 'Livno', 'Goražde', 'Konjic', 'Prijedor', 'Jajce', 'Foča'];
 const picked = new Map();
 const add = (c, tier) => {
   if (picked.has(c.cityId)) return;
@@ -37,7 +36,6 @@ const add = (c, tier) => {
 };
 const famous = 'London|GB;Paris|FR;Rome|IT;Vienna|AT;Athens|GR;Moscow|RU;Prague|CZ;Warsaw|PL;Budapest|HU;Lisbon|PT;Madrid|ES;Berlin|DE;Munich|DE;Copenhagen|DK;Stockholm|SE;Oslo|NO;Helsinki|FI;Dublin|IE;Amsterdam|NL;Brussels|BE;Bern|CH;Bucharest|RO;Sofia|BG;Belgrade|RS;Zagreb|HR;Ljubljana|SI;Podgorica|ME;Skopje|MK;Istanbul|TR;Ankara|TR;Kyiv|UA;Reykjavík|IS;Barcelona|ES;Milan|IT;Venice|IT;Cairo|EG;Cape Town|ZA;Nairobi|KE;Lagos|NG;Casablanca|MA;Marrakesh|MA;Addis Ababa|ET;Dubai|AE;Riyadh|SA;Tehran|IR;Baghdad|IQ;Delhi|IN;Mumbai|IN;Kolkata|IN;Bangkok|TH;Singapore|SG;Kuala Lumpur|MY;Jakarta|ID;Manila|PH;Hanoi|VN;Beijing|CN;Shanghai|CN;Hong Kong|HK;Taipei|TW;Seoul|KR;Tokyo|JP;Osaka|JP;Sydney|AU;Melbourne|AU;Wellington|NZ;Auckland|NZ;New York City|US;Los Angeles|US;Chicago|US;Washington, D.C.|US;Miami|US;San Francisco|US;Toronto|CA;Vancouver|CA;Montreal|CA;Mexico City|MX;Havana|CU;Bogotá|CO;Lima|PE;Santiago|CL;Buenos Aires|AR;Rio de Janeiro|BR;São Paulo|BR;Anchorage|US;Honolulu|US;Saint Petersburg|RU;Karachi|PK;Dhaka|BD;Split|HR;Dubrovnik|HR;Trieste|IT;Salzburg|AT'.split(';').map((x) => x.split('|'));
 for (const [n, cc] of famous) { const c = cities.filter((x) => x.name === n && x.country === cc).sort((a, b) => b.population - a.population)[0]; if (c) add(c, 1); else console.warn('missing city', n, cc); }
-for (const n of bihNames) { const c = cities.filter((x) => x.country === 'BA' && x.name === n).sort((a, b) => b.population - a.population)[0]; if (c) add(c, 2); else console.warn('missing BiH city', n); }
 // Drop cities that share a name (keeps questions unambiguous)
 const nameCount = {};
 for (const c of picked.values()) nameCount[c.en] = (nameCount[c.en] || 0) + 1;
@@ -52,9 +50,8 @@ const elements = pt
 
 const missing = facts.filter((f) => !(f.id in wiki)).map((f) => f.id);
 if (missing.length) throw new Error('No wiki entry for ' + missing.join(', '));
-const enFacts = facts.map(({ id, cat, scene, k, t, u, v, n_en, q_en, f_en, ba }) => ({ id, cat, k, t, u, v, n: n_en, q: q_en, f: f_en, ba, w: wiki[id] ?? undefined }));
+const enFacts = facts.filter((f) => !f.ba).map(({ id, cat, scene, k, t, u, v, n_en, q_en, f_en, ba }) => ({ id, cat, k, t, u, v, n: n_en, q: q_en, f: f_en, ba, w: wiki[id] ?? undefined }));
 const bank = { v: 2, countries, cities: cityList, elements, facts: enFacts };
 mkdirSync(new URL('../public/data/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../public/data/bank.json', import.meta.url), JSON.stringify(bank));
-console.log(`countries ${countries.length}, cities ${cityList.length} (BiH ${cityList.filter((c) => c.cc === 'BA').length}), elements ${elements.length}, facts ${facts.length}`);
-console.log('BA', countries.find((c) => c.cc === 'BA'), 'iron', elements.find((e) => e.en === 'iron'));
+console.log(`countries ${countries.length}, cities ${cityList.length}, elements ${elements.length}, facts ${enFacts.length}`);

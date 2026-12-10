@@ -68,11 +68,11 @@ export function yearDomain(r: Rng, v: number): [number, number] {
   return [Math.floor(lo / step) * step, Math.min(CURRENT_YEAR, Math.ceil(hi / step) * step)];
 }
 
-function fromFact(r: Rng, f: Fact, pack?: Pack): Question {
+function fromFact(r: Rng, f: Fact): Question {
   const kind: Kind = f.k === 'y' ? 'lin' : 'log';
   return {
     id: `f:${f.id}`,
-    pack: pack ?? FACT_PACK[f.cat] ?? 'fermi',
+    pack: FACT_PACK[f.cat] ?? 'fermi',
     kind,
     value: f.v,
     unit: f.u,
@@ -96,32 +96,32 @@ export function haversine(a: City, b: City): number {
 
 const roundKm = (a: City, b: City) => Math.round(haversine(a, b) / 10) * 10;
 
-function distanceQ(r: Rng, a: City, b: City, pack: Pack = 'distance'): Question {
+function distanceQ(r: Rng, a: City, b: City): Question {
   const d = roundKm(a, b);
   return {
-    id: `d:${a.id}-${b.id}`, pack, kind: 'log', value: d, unit: 'km',
+    id: `d:${a.id}-${b.id}`, pack: 'distance', kind: 'log', value: d, unit: 'km',
     text: `How far is it from ${a.en} to ${b.en}, as the crow flies?`,
     label: `${a.en} – ${b.en}`, img: [a.w, b.w], domain: logDomain(r, d),
   };
 }
 
-const areaQ = (r: Rng, c: Country, pack: Pack = 'countries'): Question => ({
-  id: `a:${c.cc}`, pack, kind: 'log', value: c.area, unit: 'km2',
+const areaQ = (r: Rng, c: Country): Question => ({
+  id: `a:${c.cc}`, pack: 'countries', kind: 'log', value: c.area, unit: 'km2',
   text: `How large is ${c.en}?`, label: c.en, img: [c.w], domain: logDomain(r, c.area),
 });
 
-const popQ = (r: Rng, c: Country, pack: Pack = 'countries'): Question => ({
-  id: `p:${c.cc}`, pack, kind: 'log', value: c.pop, unit: 'people',
+const popQ = (r: Rng, c: Country): Question => ({
+  id: `p:${c.cc}`, pack: 'countries', kind: 'log', value: c.pop, unit: 'people',
   text: `How many people live in ${c.en}?`, label: c.en, img: [c.w],
   fact: `World Bank estimate for ${c.popYear}.`, domain: logDomain(r, c.pop),
 });
 
-function ratioQ(r: Rng, big: Country, small: Country, pack: Pack = 'countries'): Question {
+function ratioQ(r: Rng, big: Country, small: Country): Question {
   const raw = big.area / small.area;
   const v = raw < 10 ? Math.round(raw * 10) / 10 : Math.round(raw);
   const [lo, hi] = logDomain(r, Math.max(v, 1.5));
   return {
-    id: `r:${big.cc}-${small.cc}`, pack, kind: 'log', value: v, unit: 'x',
+    id: `r:${big.cc}-${small.cc}`, pack: 'countries', kind: 'log', value: v, unit: 'x',
     text: `How many times larger is ${big.en} than ${small.en}, by area?`,
     label: `${big.en} ÷ ${small.en}`, img: [big.w, small.w], domain: [Math.max(1, lo), hi],
   };
@@ -145,25 +145,21 @@ type Gen = (r: Rng) => Question;
 
 export class QuestionFactory {
   private bank: Bank;
-  private ba: Country;
-  private bihCities: City[];
-  private worldCities: City[];
+  private cities: City[];
 
   constructor(bank: Bank) {
     this.bank = bank;
-    this.ba = bank.countries.find((c) => c.cc === 'BA')!;
-    this.bihCities = bank.cities.filter((c) => c.cc === 'BA');
-    this.worldCities = bank.cities.filter((c) => c.cc !== 'BA');
+    this.cities = bank.cities.filter((c) => c.cc !== 'BA');
   }
 
-  private factGen(filter: (f: Fact) => boolean, pack?: Pack): Gen {
+  private factGen(filter: (f: Fact) => boolean): Gen {
     const pool = this.bank.facts.filter(filter);
-    return (r) => fromFact(r, pick(r, pool), pack);
+    return (r) => fromFact(r, pick(r, pool));
   }
 
   private gens(pack: Pack | 'mixed'): [Gen, number][] {
     const b = this.bank;
-    const cities = this.worldCities;
+    const cities = this.cities;
     const famousPair = (r: Rng) => {
       const a = pick(r, cities);
       let c = pick(r, cities);
@@ -179,19 +175,6 @@ export class QuestionFactory {
     const area = (r: Rng) => areaQ(r, country(r));
     const pop = (r: Rng) => popQ(r, country(r));
     const element = (r: Rng) => elementQ(r, pick(r, b.elements));
-    const bihDist = (r: Rng) => {
-      const a = pick(r, this.bihCities);
-      let c = pick(r, this.bihCities);
-      while (c.id === a.id || haversine(a, c) < 25) c = pick(r, this.bihCities);
-      return distanceQ(r, a, c, 'bosnia');
-    };
-    const bihWorld = (r: Rng) => {
-      const a = pick(r, this.bihCities);
-      return distanceQ(r, a, pick(r, cities.filter((x) => haversine(a, x) > 400)), 'bosnia');
-    };
-    const bihFit = (r: Rng) => ratioQ(r, pick(r, b.countries.filter((x) => x.area > this.ba.area * 2).slice(0, 60)), this.ba, 'bosnia');
-    const bihStat = (r: Rng) => (r() < 0.5 ? popQ(r, this.ba, 'bosnia') : areaQ(r, this.ba, 'bosnia'));
-
     const F = (cat: string) => this.factGen((f) => f.cat === cat);
     switch (pack) {
       case 'building': return [[F('building'), 1]];
@@ -203,11 +186,9 @@ export class QuestionFactory {
       case 'fermi': return [[F('fermi'), 1]];
       case 'distance': return [[famousPair, 1]];
       case 'countries': return [[area, 1], [pop, 1], [ratio, 1]];
-      case 'bosnia': return [[this.factGen((f) => !!f.ba, 'bosnia'), 3], [bihDist, 1.4], [bihWorld, 0.8], [bihFit, 0.8], [bihStat, 0.4]];
       default: return [
         [F('building'), 1.2], [F('nature'), 1.2], [F('animal'), 0.8], [F('space'), 1], [F('history'), 1.4], [F('science'), 0.5],
         [element, 0.4], [F('fermi'), 0.6], [famousPair, 1.2], [area, 0.5], [pop, 0.6], [ratio, 0.5],
-        [this.factGen((f) => !!f.ba, 'bosnia'), 0.5], [bihDist, 0.3],
       ];
     }
   }
