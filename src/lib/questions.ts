@@ -3,10 +3,10 @@ import { type Rng, mulberry32, pick, shuffle } from './rng';
 
 export type Kind = 'log' | 'lin';
 
-export interface Fact { id: string; cat: string; k: 'n' | 'y'; t?: string; u: string; v: number; n: string; q?: string; f?: string; ba?: number; w?: string }
-export interface Country { cc: string; en: string; w: string; area: number; pop: number; popYear: number }
-export interface City { id: number; en: string; w: string; cc: string; lat: number; lon: number; tier: number }
-export interface Element { en: string; w: string; melt: number; density: number }
+export interface Fact { id: string; cat: string; k: 'n' | 'y'; t?: string; u: string; v: number; n: string; q?: string; f?: string; ba?: number }
+export interface Country { cc: string; en: string; area: number; pop: number; popYear: number }
+export interface City { id: number; en: string; cc: string; lat: number; lon: number; tier: number }
+export interface Element { en: string; melt: number; density: number }
 export interface Bank { v: number; countries: Country[]; cities: City[]; elements: Element[]; facts: Fact[] }
 
 export type Hint = { label: string; value: number } | { lo: number; hi: number };
@@ -20,8 +20,6 @@ export interface Question {
   text: string;
   label: string;
   fact?: string;
-  /** Wikipedia article titles whose lead images illustrate the question (0–2). */
-  img: string[];
   domain: [number, number];
   /** Era tolerance for year scoring. */
   tol?: number;
@@ -79,7 +77,6 @@ function fromFact(r: Rng, f: Fact): Question {
     text: f.t ? TEMPLATES[f.t](f.n) : f.q!,
     label: cap(f.n),
     fact: f.f,
-    img: f.w ? [f.w] : [],
     domain: kind === 'lin' ? yearDomain(r, f.v) : logDomain(r, f.v),
     tol: kind === 'lin' ? yearTol(f.v) : undefined,
   };
@@ -101,18 +98,18 @@ function distanceQ(r: Rng, a: City, b: City): Question {
   return {
     id: `d:${a.id}-${b.id}`, pack: 'distance', kind: 'log', value: d, unit: 'km',
     text: `How far is it from ${a.en} to ${b.en}, as the crow flies?`,
-    label: `${a.en} – ${b.en}`, img: [a.w, b.w], domain: logDomain(r, d),
+    label: `${a.en} – ${b.en}`, domain: logDomain(r, d),
   };
 }
 
 const areaQ = (r: Rng, c: Country): Question => ({
   id: `a:${c.cc}`, pack: 'countries', kind: 'log', value: c.area, unit: 'km2',
-  text: `How large is ${c.en}?`, label: c.en, img: [c.w], domain: logDomain(r, c.area),
+  text: `How large is ${c.en}?`, label: c.en, domain: logDomain(r, c.area),
 });
 
 const popQ = (r: Rng, c: Country): Question => ({
   id: `p:${c.cc}`, pack: 'countries', kind: 'log', value: c.pop, unit: 'people',
-  text: `How many people live in ${c.en}?`, label: c.en, img: [c.w],
+  text: `How many people live in ${c.en}?`, label: c.en,
   fact: `World Bank estimate for ${c.popYear}.`, domain: logDomain(r, c.pop),
 });
 
@@ -123,7 +120,7 @@ function ratioQ(r: Rng, big: Country, small: Country): Question {
   return {
     id: `r:${big.cc}-${small.cc}`, pack: 'countries', kind: 'log', value: v, unit: 'x',
     text: `How many times larger is ${big.en} than ${small.en}, by area?`,
-    label: `${big.en} ÷ ${small.en}`, img: [big.w, small.w], domain: [Math.max(1, lo), hi],
+    label: `${big.en} ÷ ${small.en}`, domain: [Math.max(1, lo), hi],
   };
 }
 
@@ -131,12 +128,12 @@ function elementQ(r: Rng, e: Element): Question {
   if (r() < 0.6) {
     return {
       id: `em:${e.en}`, pack: 'science', kind: 'log', value: e.melt, unit: 'C',
-      text: `At what temperature does ${e.en} melt?`, label: cap(e.en), img: [e.w], domain: logDomain(r, e.melt),
+      text: `At what temperature does ${e.en} melt?`, label: cap(e.en), domain: logDomain(r, e.melt),
     };
   }
   return {
     id: `ed:${e.en}`, pack: 'science', kind: 'log', value: e.density, unit: 'gcm3',
-    text: `How dense is ${e.en}, in grams per cubic centimetre?`, label: cap(e.en), img: [e.w],
+    text: `How dense is ${e.en}, in grams per cubic centimetre?`, label: cap(e.en),
     fact: 'For comparison, water is 1 g/cm³.', domain: logDomain(r, e.density),
   };
 }

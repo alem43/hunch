@@ -46,7 +46,7 @@ export async function loadLive(r: Rng): Promise<Question[]> {
       if (!Number.isFinite(v) || v <= 0) continue;
       out.push({
         id: `w:${id}`, pack: s.pack, kind: 'log', value: v, unit: s.unit, text: s.text(en), label: en,
-        fact: 'Live from Wikidata.', img: [en.replace(/ /g, '_')], domain: logDomain(r, v),
+        fact: 'Live from Wikidata.', domain: logDomain(r, v),
       });
     }
   });

@@ -1,14 +1,8 @@
 import { useRef } from 'react';
-import { useWikiImages } from '../components/Figure';
 import { type Pack, APP_NAME, CATS, PACK_BLURB } from '../lib/i18n';
 import { type Saved, dailyStreak } from '../lib/store';
 import { dailyNumber, localDate } from '../lib/rng';
 
-const PACK_IMG: Record<Pack, string> = {
-  building: 'Burj_Khalifa', nature: 'Mount_Fuji', animal: 'Blue_whale', space: 'Moon', history: 'Gutenberg_Bible',
-  countries: 'Earth', distance: 'Boeing_747', science: 'Gold', fermi: 'Abacus',
-};
-const COLLAGE = ['Mount_Fuji', 'Burj_Khalifa', 'Moon', 'Great_Wall_of_China', 'Blue_whale'];
 
 interface Props {
   saved: Saved;
@@ -23,27 +17,17 @@ interface Props {
 }
 
 function PackTile({ pack, i, onPick }: { pack: Pack; i: number; onPick: (p: Pack) => void }) {
-  const fig = useWikiImages([PACK_IMG[pack]]);
-  const img = fig.status === 'ready' ? fig.imgs[0] : null;
   return (
-    <button type="button" style={{ '--i': i } as React.CSSProperties} className={`pack ${img ? 'has-img' : fig.status === 'loading' ? 'loading' : 'no-img'}`} onClick={() => onPick(pack)}>
-      {img && <img src={img.src} alt="" decoding="async" />}
+    <button type="button" style={{ '--i': i } as React.CSSProperties} className={`pack tone${i % 3}`} onClick={() => onPick(pack)}>
+      <span className="pack-mark" aria-hidden="true">{CATS[pack][0]}</span>
       <span className="pack-text"><b>{CATS[pack]}</b><small>{PACK_BLURB[pack]}</small></span>
     </button>
   );
 }
 
-function Collage() {
-  const fig = useWikiImages(COLLAGE);
-  if (fig.status === 'ready') {
-    return (
-      <div className="collage">
-        {fig.imgs.map((img, i) => <div key={i} className={`cl cl${i}`} style={{ '--i': i } as React.CSSProperties}>{img && <img src={img.src} alt={img.title} decoding="async" />}</div>)}
-      </div>
-    );
-  }
+function HeroType() {
   return (
-    <div className={`collage-type${fig.status === 'loading' ? ' loading' : ''}`}>
+    <div className="collage-type">
       <span className="big-mark" aria-hidden="true">{APP_NAME}</span>
       <p>Seven questions a day. Drag two handles, bet on a range, see how close your hunch was.</p>
     </div>
@@ -60,7 +44,7 @@ export default function Home(p: Props) {
   return (
     <main className="split-home">
       <section className="hero">
-        <div className="hero-media"><Collage /></div>
+        <div className="hero-media"><HeroType /></div>
         <div className="hero-panel">
           <header className="hp-top">
             <span className="brand"><span className="seal-mark" aria-hidden="true">{APP_NAME[0]}</span>{APP_NAME}</span>
@@ -107,7 +91,7 @@ export default function Home(p: Props) {
             <li><span><b>Narrow pays.</b> A tighter range wins up to 100 points. If the answer falls outside, you get nothing.</span></li>
             <li><span><b>Two tools.</b> A hint shows a related number for 30% of the points. Once a game, double down: twice the points, or minus 50.</span></li>
           </ol>
-          <p className="note">Data from the World Bank, GeoNames, the mledoze country dataset and Wikipedia. Photos load from Wikipedia and are credited on each one.</p>
+          <p className="note">Data from the World Bank, GeoNames, the mledoze country dataset and Wikipedia. Facts checked against Wikipedia.</p>
         </div>
       </section>
     </main>

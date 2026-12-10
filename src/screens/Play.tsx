@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Figure, { useWikiImages } from '../components/Figure';
 import RangeSlider, { roundSig, scaleOf } from '../components/RangeSlider';
 import { type Question, type QuestionFactory, topicOf } from '../lib/questions';
 import { CATS, fmtBare, fmtNum, fmtValue } from '../lib/i18n';
 import { type Answer, judge, potential, glyph } from '../lib/scoring';
 import { type GameResult, type GameSpec, FIXED_LEN, LIVES, Q_SECONDS, SPEED_SECONDS, isFixed } from '../lib/game';
-import { prefetch } from '../lib/images';
 import { mulberry32 } from '../lib/rng';
 import { useCountUp } from '../lib/anim';
 
@@ -48,10 +46,6 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const [qStart, setQStart] = useState(() => Date.now());
   const gameStart = useRef(Date.now());
   const finished = useRef(false);
-  const fig = useWikiImages(q.img);
-
-  // Warm images for the whole fixed round up front
-  useEffect(() => { if (fixedList) prefetch(fixedList.flatMap((x) => x.img)); }, [fixedList]);
 
   const lives = LIVES - answers.filter((a) => !a.hit).length;
   const score = answers.reduce((s, a) => s + a.points, 0);
@@ -81,8 +75,7 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
     setHint(false);
     setPhase('ask');
     setQStart(Date.now());
-    if (!fixed) prefetch(nq.img);
-  }, [isLast, finish, spec.mode, speed, next, fixed]);
+  }, [isLast, finish, spec.mode, speed, next]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200);
@@ -122,7 +115,6 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const bare = (v: number) => fmtBare(v, q.kind);
   const header = spec.mode === 'pack' && spec.pack ? CATS[spec.pack] : spec.mode === 'daily' ? `Daily · No. ${spec.dailyNo}` : TITLES[spec.mode];
   const hintText = q.anchor && ('lo' in q.anchor ? `The answer is between ${bare(q.anchor.lo)} and ${fmt(q.anchor.hi)}.` : `${q.anchor.label}: ${fmt(q.anchor.value)}`);
-  const hasFig = fig.status !== 'none';
   const shown = useCountUp(q.value, !!reveal, q.kind === 'log' ? q.domain[0] : q.domain[0], q.kind === 'log');
   const shownText = q.kind === 'log' ? fmtValue(shown === q.value ? q.value : roundSig(shown, 3), q.unit, q.kind) : fmtValue(Math.round(shown), q.unit, q.kind);
 
@@ -135,16 +127,12 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
 
   return (
     <main className="split play">
-      <section className={`split-media${hasFig ? '' : ' typeset'}`} key={`m${questions.length}`}>
-        {hasFig ? (
-          <Figure state={fig} captions={q.img.length > 1 ? q.label.split(/ – | ÷ /) : []}>{stamp}</Figure>
-        ) : (
-          <div className="type-q">
-            <small>{topicOf(q)}</small>
-            <h2>{q.text}</h2>
-            {stamp}
-          </div>
-        )}
+      <section className="split-media typeset" key={`m${questions.length}`}>
+        <div className="type-q">
+          <small>{topicOf(q)}{fixed ? ` · ${Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of ${FIXED_LEN}` : ''}</small>
+          <h2>{q.text}</h2>
+          {stamp}
+        </div>
       </section>
 
       <section className="split-panel">
@@ -162,14 +150,6 @@ export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
         </div>
 
         <div className="panel-body" key={questions.length}>
-          {hasFig && (
-            <div className="question">
-              <small>{topicOf(q)}{fixed ? ` · ${Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of ${FIXED_LEN}` : ''}</small>
-              <h2>{q.text}</h2>
-            </div>
-          )}
-          {!hasFig && fixed && <small className="qcount">Question {Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of {FIXED_LEN}</small>}
-
           {phase === 'ask' ? (
             <section className="controls">
               <div className="readout">
