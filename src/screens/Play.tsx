@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Scene from '../components/Scene';
+import Figure, { useWikiImages } from '../components/Figure';
 import RangeSlider, { roundSig, scaleOf } from '../components/RangeSlider';
-import type { Question, QuestionFactory } from '../lib/questions';
-import { type Lang, CATS, fmtNum, fmtValue, fmtYear, t } from '../lib/i18n';
+import { type Question, type QuestionFactory, topicOf } from '../lib/questions';
+import { CATS, fmtBare, fmtNum, fmtValue } from '../lib/i18n';
 import { type Answer, judge, potential, glyph } from '../lib/scoring';
 import { type GameResult, type GameSpec, FIXED_LEN, LIVES, Q_SECONDS, SPEED_SECONDS, isFixed } from '../lib/game';
+import { prefetch } from '../lib/images';
 import { mulberry32 } from '../lib/rng';
 
 interface Props {
   spec: GameSpec;
   factory: QuestionFactory;
   live: Question[];
-  lang: Lang;
   onDone: (r: GameResult) => void;
   onQuit: () => void;
 }
@@ -22,19 +22,18 @@ function initialRange(q: Question): [number, number] {
   return [snap(s.toV(0.06)), snap(s.toV(0.94))];
 }
 
-export default function Play({ spec, factory, live, lang, onDone, onQuit }: Props) {
+const TITLES: Record<string, string> = { daily: 'Daily', duel: 'Duel', speed: 'Speed round', endless: 'Endless' };
+
+export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const fixed = isFixed(spec.mode);
+  const fixedList = useMemo(() => (fixed ? factory.round(spec.seed, FIXED_LEN, spec.mode === 'pack' ? spec.pack : 'mixed') : null), [factory, spec, fixed]);
   const next = useMemo(() => {
-    if (fixed) {
-      const list = factory.round(spec.seed, FIXED_LEN, spec.mode === 'pack' ? spec.pack : 'mixed');
-      let i = 0;
-      return () => list[i++];
-    }
+    if (fixedList) { let i = 0; return () => fixedList[i++]; }
     const r = mulberry32(spec.seed);
     const stream = factory.stream(r, 'mixed', new Set());
     const pool = live.slice();
     return () => (pool.length && r() < 0.25 ? pool.pop()! : stream());
-  }, [factory, spec, fixed, live]);
+  }, [factory, spec, fixedList, live]);
 
   const [questions, setQuestions] = useState<Question[]>(() => [next()]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -48,38 +47,41 @@ export default function Play({ spec, factory, live, lang, onDone, onQuit }: Prop
   const [qStart, setQStart] = useState(() => Date.now());
   const gameStart = useRef(Date.now());
   const finished = useRef(false);
+  const fig = useWikiImages(q.img);
+
+  // Warm images for the whole fixed round up front
+  useEffect(() => { if (fixedList) prefetch(fixedList.flatMap((x) => x.img)); }, [fixedList]);
 
   const lives = LIVES - answers.filter((a) => !a.hit).length;
   const score = answers.reduce((s, a) => s + a.points, 0);
   const speed = spec.mode === 'speed';
   const left = speed ? SPEED_SECONDS - (now - gameStart.current) / 1000 : Q_SECONDS - (now - qStart) / 1000;
 
-  const finish = useCallback((ended?: 'time' | 'lives', final = answers) => {
+  const finish = useCallback((ended?: 'time' | 'lives') => {
     if (finished.current) return;
     finished.current = true;
-    const qs = questions.slice(0, final.length);
-    onDone({ spec, questions: qs, answers: final, score: Math.max(0, final.reduce((s, a) => s + a.points, 0)), ended });
+    onDone({ spec, questions: questions.slice(0, answers.length), answers, score: Math.max(0, answers.reduce((s, a) => s + a.points, 0)), ended });
   }, [answers, questions, onDone, spec]);
 
   const lock = useCallback((timeout = false) => {
     if (phase !== 'ask') return;
-    const a = judge(q, range[0], range[1], hint, armed, timeout);
-    setAnswers((xs) => [...xs, a]);
+    setAnswers((xs) => [...xs, judge(q, range[0], range[1], hint, armed, timeout)]);
     if (armed) setDoubleUsed(true);
     setArmed(false);
     setPhase('reveal');
   }, [phase, q, range, hint, armed]);
 
+  const isLast = fixed ? answers.length >= FIXED_LEN : spec.mode === 'endless' ? lives <= 0 : left <= 0;
   const advance = useCallback(() => {
-    const done = fixed ? answers.length >= FIXED_LEN : spec.mode === 'endless' ? lives <= 0 : left <= 0;
-    if (done) return finish(spec.mode === 'endless' ? 'lives' : speed ? 'time' : undefined);
+    if (isLast) return finish(spec.mode === 'endless' ? 'lives' : speed ? 'time' : undefined);
     const nq = next();
     setQuestions((xs) => [...xs, nq]);
     setRange(initialRange(nq));
     setHint(false);
     setPhase('ask');
     setQStart(Date.now());
-  }, [fixed, answers.length, spec.mode, lives, left, finish, speed, next]);
+    if (!fixed) prefetch(nq.img);
+  }, [isLast, finish, spec.mode, speed, next, fixed]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200);
@@ -88,8 +90,8 @@ export default function Play({ spec, factory, live, lang, onDone, onQuit }: Prop
 
   useEffect(() => {
     if (left > 0) return;
-    if (speed) { finish('time'); return; }
-    if (phase === 'ask') lock(true);
+    if (speed) finish('time');
+    else if (phase === 'ask') lock(true);
   }, [left, speed, phase, lock, finish]);
 
   const advanceRef = useRef(advance);
@@ -100,78 +102,92 @@ export default function Play({ spec, factory, live, lang, onDone, onQuit }: Prop
     return () => clearTimeout(id);
   }, [speed, phase, questions.length]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key !== 'Enter' || (el.tagName === 'BUTTON' && el.getAttribute('role') !== 'slider')) return;
+      if (phase === 'ask') lock(false); else if (!speed) advance();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, lock, advance, speed]);
+
   const last = answers[answers.length - 1];
   const reveal = phase === 'reveal' && last ? last : null;
   let pot = potential(q, range[0], range[1]);
   if (hint) pot = Math.round(pot * 0.7);
   if (armed) pot *= 2;
-  const fmt = (v: number) => fmtValue(lang, v, q.unit, q.kind);
-  const fmtBare = (v: number) => (q.kind === 'lin' ? fmtYear(lang, v) : fmtNum(lang, v));
-  const isLast = fixed ? answers.length >= FIXED_LEN : spec.mode === 'endless' ? lives <= 0 : left <= 0;
-  const header = spec.mode === 'pack' && spec.pack ? CATS[spec.pack][lang] : spec.mode === 'daily' ? `${t(lang, 'daily')} · ${spec.dailyNo}` : t(lang, spec.mode === 'duel' ? 'duel' : spec.mode === 'speed' ? 'speed' : 'endless');
+  const fmt = (v: number) => fmtValue(v, q.unit, q.kind);
+  const bare = (v: number) => fmtBare(v, q.kind);
+  const header = spec.mode === 'pack' && spec.pack ? CATS[spec.pack] : spec.mode === 'daily' ? `Daily · No. ${spec.dailyNo}` : TITLES[spec.mode];
+  const hintText = q.anchor && ('lo' in q.anchor ? `The answer is between ${bare(q.anchor.lo)} and ${fmt(q.anchor.hi)}.` : `${q.anchor.label}: ${fmt(q.anchor.value)}`);
+  const hasFig = fig.status !== 'none';
 
-  const hintText = q.anchor && ('lo' in q.anchor
-    ? `${fmtBare(q.anchor.lo)} – ${fmt(q.anchor.hi)}`
-    : t(lang, 'hintText', { name: q.anchor.label[lang], value: fmt(q.anchor.value) }));
+  const stamp = reveal && (
+    <div className={`stamp ${reveal.hit ? 'hit' : 'miss'}`} key={questions.length}>
+      <b>{reveal.hit ? `+${reveal.points}` : reveal.double ? '−50' : '0'}</b>
+      <span>{reveal.hit ? 'Hit' : reveal.timeout ? 'Time’s up' : 'Miss'}</span>
+    </div>
+  );
 
   return (
     <main className="play">
       <header className="bar">
-        <button type="button" className="ghost" onClick={onQuit} aria-label={t(lang, 'quit')}>✕</button>
+        <button type="button" className="ghost" onClick={onQuit} aria-label="Leave game">✕</button>
         <span className="bar-title">{header}</span>
-        <span className="bar-score">{fmtNum(lang, score)}</span>
+        <span className="bar-score" aria-label="score">{fmtNum(score)}</span>
       </header>
 
-      <div className="progress" aria-label="progress">
-        {fixed && Array.from({ length: FIXED_LEN }, (_, i) => <span key={i} className={`pip ${answers[i] ? (answers[i].hit ? 'hit' : 'miss') : i === answers.length ? 'now' : ''}`}>{answers[i] ? glyph(answers[i]) : ''}</span>)}
-        {spec.mode === 'endless' && <span className="lives">{Array.from({ length: LIVES }, (_, i) => <span key={i} className={i < lives ? 'seal' : 'seal spent'} />)} <em>{lives} {t(lang, 'livesLeft')}</em></span>}
-        {speed && <span className="speed-time">{Math.max(0, Math.ceil(left))}s</span>}
+      <div className="meter">
+        {fixed && <div className="pips">{Array.from({ length: FIXED_LEN }, (_, i) => <span key={i} className={`pip ${answers[i] ? (answers[i].hit ? 'hit' : 'miss') : i === answers.length ? 'now' : ''}`}>{answers[i] ? glyph(answers[i]) : ''}</span>)}</div>}
+        {spec.mode === 'endless' && <div className="lives">{Array.from({ length: LIVES }, (_, i) => <span key={i} className={i < lives ? 'seal' : 'seal spent'} />)}<em>{lives} {lives === 1 ? 'miss' : 'misses'} left</em></div>}
+        {speed && <div className="speed-time">{Math.max(0, Math.ceil(left))}<small>s</small></div>}
+        {!speed && <div className="incense" aria-hidden="true"><span style={{ width: `${phase === 'ask' ? Math.max(0, left / Q_SECONDS) * 100 : 0}%` }} /></div>}
       </div>
-      {!speed && phase === 'ask' && <div className="incense" aria-hidden="true"><span style={{ width: `${Math.max(0, left / Q_SECONDS) * 100}%` }} /></div>}
 
-      <section className="stage">
-        <div className="scene-wrap">
-          <Scene scene={q.scene} seed={q.id} vertical={q.vertical} reveal={reveal ? { lo: reveal.lo, hi: reveal.hi, value: q.value } : null} />
-          {reveal && (
-            <div className={`stamp ${reveal.hit ? 'hit' : 'miss'}`} key={questions.length}>
-              <b>{reveal.hit ? `+${reveal.points}` : reveal.double ? '−50' : '0'}</b>
-              <span>{reveal.hit ? t(lang, 'hit') : reveal.timeout ? t(lang, 'timeUp') : t(lang, 'miss')}</span>
-            </div>
+      <div className={`play-grid ${hasFig ? 'with-fig' : 'no-fig'}`}>
+        {hasFig && (
+          <div className="play-media">
+            <Figure state={fig} captions={q.img.length > 1 ? q.label.split(/ – | ÷ /) : []}>{stamp}</Figure>
+          </div>
+        )}
+
+        <div className="play-panel">
+          <div className="question">
+            <small>{topicOf(q)}{fixed ? ` · ${Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} of ${FIXED_LEN}` : ''}</small>
+            <h2>{q.text}</h2>
+            {!hasFig && stamp}
+          </div>
+
+          {phase === 'ask' ? (
+            <section className="controls">
+              <div className="readout">
+                <output>{bare(range[0])} – {fmt(range[1])}</output>
+                <span className={armed ? 'pot armed' : 'pot'}>Win up to <b>{pot}</b></span>
+              </div>
+              <RangeSlider q={q} lo={range[0]} hi={range[1]} onChange={(a, b) => setRange([a, b])} />
+              {hint && hintText && <p className="hint-text">{hintText}</p>}
+              <div className="actions">
+                <button type="button" className="btn" disabled={hint || !q.anchor} onClick={() => setHint(true)}>Hint <em>−30%</em></button>
+                <button type="button" className={`btn${armed ? ' on' : ''}`} disabled={doubleUsed} aria-pressed={armed} onClick={() => setArmed((x) => !x)}>{doubleUsed ? 'Double used' : armed ? 'Doubled ×2' : 'Double down'}</button>
+                <button type="button" className="btn primary" onClick={() => lock(false)}>Lock in</button>
+              </div>
+            </section>
+          ) : reveal && (
+            <section className="controls reveal">
+              <div className="answer">
+                <small>Answer</small>
+                <strong>{fmt(q.value)}</strong>
+                <span>Your range {bare(reveal.lo)} – {fmt(reveal.hi)}{reveal.double ? ' · doubled' : ''}{reveal.hint ? ' · hint used' : ''}</span>
+              </div>
+              <RangeSlider q={q} lo={reveal.lo} hi={reveal.hi} onChange={() => {}} disabled answer={q.value} />
+              {q.fact ? <p className="fact">{q.fact}</p>
+                : q.anchor && 'label' in q.anchor ? <p className="fact">For scale: {q.anchor.label} is {fmt(q.anchor.value)}.</p> : null}
+              {!speed && <button type="button" className="btn primary wide" onClick={advance} autoFocus>{isLast ? 'See result' : 'Next question'}</button>}
+            </section>
           )}
         </div>
-        <div className="qcard">
-          {fixed && <small>{t(lang, 'question')} {Math.min(answers.length + (phase === 'ask' ? 1 : 0), FIXED_LEN)} {t(lang, 'of')} {FIXED_LEN}</small>}
-          <h2>{q.text[lang]}</h2>
-        </div>
-      </section>
-
-      {phase === 'ask' ? (
-        <section className="controls">
-          <div className="readout">
-            <output>{fmtBare(range[0])} – {fmt(range[1])}</output>
-            <span className={armed ? 'pot armed' : 'pot'}>{t(lang, 'winUpTo')} <b>{pot}</b></span>
-          </div>
-          <RangeSlider q={q} lang={lang} lo={range[0]} hi={range[1]} onChange={(a, b) => setRange([a, b])} />
-          {hint && hintText && <p className="hint-text">{hintText}</p>}
-          <div className="actions">
-            <button type="button" className="plaque small" disabled={hint || !q.anchor} onClick={() => setHint(true)}>{t(lang, 'hint')} <em>{t(lang, 'hintCost')}</em></button>
-            <button type="button" className={`plaque small${armed ? ' on' : ''}`} disabled={doubleUsed} aria-pressed={armed} onClick={() => setArmed((x) => !x)}>{doubleUsed ? t(lang, 'doubleUsed') : t(lang, 'double')}</button>
-            <button type="button" className="plaque primary" onClick={() => lock(false)}>{t(lang, 'lockIn')}</button>
-          </div>
-        </section>
-      ) : reveal && (
-        <section className="controls reveal">
-          <div className="answer">
-            <small>{t(lang, 'answer')}</small>
-            <strong>{fmt(q.value)}</strong>
-            <span>{t(lang, 'yourRange')}: {fmtBare(reveal.lo)} – {fmt(reveal.hi)}{reveal.double ? ` · ${t(lang, 'doubled')}` : ''}</span>
-          </div>
-          <RangeSlider q={q} lang={lang} lo={reveal.lo} hi={reveal.hi} onChange={() => {}} disabled answer={q.value} />
-          {q.fact ? <p className="fact">{q.fact[lang]}</p>
-            : q.anchor && 'label' in q.anchor ? <p className="fact">{t(lang, 'compareTo', { name: q.anchor.label[lang], value: fmt(q.anchor.value) })}</p> : null}
-          {!speed && <button type="button" className="plaque primary wide" onClick={advance} autoFocus>{isLast ? t(lang, 'finish') : t(lang, 'next')}</button>}
-        </section>
-      )}
+      </div>
     </main>
   );
 }

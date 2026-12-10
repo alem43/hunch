@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef } from 'react';
 import type { Question } from '../lib/questions';
-import { type Lang, fmtNum, fmtYear } from '../lib/i18n';
+import { fmtBare } from '../lib/i18n';
 
 interface Props {
   q: Question;
-  lang: Lang;
   lo: number;
   hi: number;
   onChange: (lo: number, hi: number) => void;
@@ -57,13 +56,13 @@ function ticks(q: Question): { t: number; label: string; major: boolean }[] {
   return out;
 }
 
-export default function RangeSlider({ q, lang, lo, hi, onChange, disabled, answer }: Props) {
+export default function RangeSlider({ q, lo, hi, onChange, disabled, answer }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<'lo' | 'hi' | null>(null);
   const { toT, toV } = useScale(q);
   const tLo = toT(lo), tHi = toT(hi);
   const tk = useMemo(() => ticks(q), [q]);
-  const fmt = (v: number) => (q.kind === 'lin' ? fmtYear(lang, v) : fmtNum(lang, v));
+  const fmt = (v: number) => fmtBare(v, q.kind);
 
   const tAt = (clientX: number) => {
     const r = track.current!.getBoundingClientRect();

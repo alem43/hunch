@@ -1,11 +1,9 @@
-import type { Lang } from './i18n';
 import type { Answer } from './scoring';
 import { localDate } from './rng';
 
 export interface DailyRecord { score: number; glyphs: string; answers: Answer[] }
 export interface Saved {
   v: 1;
-  lang: Lang;
   daily: Record<string, DailyRecord>;
   best: { endless: number; speed: number };
   games: number;
@@ -14,16 +12,12 @@ export interface Saved {
 }
 
 const KEY = 'hunch:v1';
-const fresh = (): Saved => ({ v: 1, lang: 'en', daily: {}, best: { endless: 0, speed: 0 }, games: 0, log: [], seenHelp: false });
+const fresh = (): Saved => ({ v: 1, daily: {}, best: { endless: 0, speed: 0 }, games: 0, log: [], seenHelp: false });
 
 export function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) {
-      const s = fresh();
-      if (typeof navigator !== 'undefined' && /^(bs|hr|sr)/i.test(navigator.language)) s.lang = 'bs';
-      return s;
-    }
+    if (!raw) return fresh();
     return { ...fresh(), ...JSON.parse(raw) };
   } catch {
     return fresh();

@@ -27,7 +27,7 @@ export const facts = [
   H('merdeka', 'Merdeka 118 in Kuala Lumpur', 'Merdeka 118 u Kuala Lumpuru', 679),
   H('needle', 'the Space Needle in Seattle', 'Space Needle u Seattleu', 184, 'needle'),
   H('redeemer', 'the Christ the Redeemer statue, without its pedestal', 'Kip Krista Spasitelja, bez postolja', 30),
-  H('washington', 'the Washington Monument', 'Washingtonov spomenik', 169, 'needle'),
+  H('washington', 'the Washington Monument', 'Washingtonov spomenik', 169, 'obelisk'),
   H('arch', 'the Gateway Arch in St. Louis', 'Gateway Arch u St. Louisu', 192, 'arch'),
   H('shard', 'the Shard in London', 'Shard u Londonu', 310),
   H('cologne', 'Cologne Cathedral', 'Kölnska katedrala', 157),
@@ -232,3 +232,46 @@ export const cityBs = {
   'Rio de Janeiro': 'Rio de Janeiro', 'São Paulo': 'São Paulo', 'Buenos Aires': 'Buenos Aires', 'Hong Kong': 'Hong Kong', Singapore: 'Singapur',
   'Cape Town': 'Kejptaun', Reykjavik: 'Rejkjavik', Helsinki: 'Helsinki', Oslo: 'Oslo', Dublin: 'Dablin', Amsterdam: 'Amsterdam', Tehran: 'Teheran', Venice: 'Venecija', Milan: 'Milano', 'Saint Petersburg': 'Sankt Peterburg', Trieste: 'Trst', Marrakesh: 'Marakeš', Casablanca: 'Kazablanka', Riyadh: 'Rijad', Baghdad: 'Bagdad', Havana: 'Havana', 'Washington, D.C.': 'Washington',
 };
+
+// Wikipedia article whose lead image illustrates each fact. null = no image
+// (people's portraits and graphic war imagery are deliberately avoided).
+export const wiki = {
+  burj: 'Burj_Khalifa', eiffel: 'Eiffel_Tower', empire: 'Empire_State_Building', liberty: 'Statue_of_Liberty', giza: 'Great_Pyramid_of_Giza',
+  shanghai: 'Shanghai_Tower', skytree: 'Tokyo_Skytree', taipei: 'Taipei_101', owtc: 'One_World_Trade_Center', cn: 'CN_Tower',
+  petronas: 'Petronas_Towers', bigben: 'Big_Ben', pisa: 'Leaning_Tower_of_Pisa', colosseum: 'Colosseum', merdeka: 'Merdeka_118',
+  needle: 'Space_Needle', redeemer: 'Christ_the_Redeemer_(statue)', washington: 'Washington_Monument', arch: 'Gateway_Arch', shard: 'The_Shard',
+  cologne: 'Cologne_Cathedral', ulm: 'Ulm_Minster', hoover: 'Hoover_Dam', burjarab: 'Burj_Al_Arab', lotte: 'Lotte_World_Tower',
+  willis: 'Willis_Tower', chrysler: 'Chrysler_Building', taj: 'Taj_Mahal', ggb: 'Golden_Gate_Bridge', starimost: 'Stari_Most',
+  b_eiffel: 'Eiffel_Tower', b_empire: 'Empire_State_Building', b_liberty: 'Statue_of_Liberty', b_burj: 'Burj_Khalifa', b_cn: 'CN_Tower',
+  b_needle: 'Space_Needle', b_washington: 'Washington_Monument', b_gateway: 'Gateway_Arch', b_cologne: 'Cologne_Cathedral', b_colosseum: 'Colosseum',
+  b_hoover: 'Hoover_Dam', b_ggb: 'Golden_Gate_Bridge', b_chrysler: 'Chrysler_Building', b_starimost: 'Stari_Most', b_ferhadija: 'Ferhadija_Mosque',
+  b_suez: 'Suez_Canal', b_panama: 'Panama_Canal', b_chunnel: 'Channel_Tunnel', b_pisa: 'Leaning_Tower_of_Pisa',
+  everest: 'Mount_Everest', k2: 'K2', kangch: 'Kangchenjunga', montblanc: 'Mont_Blanc', kili: 'Mount_Kilimanjaro', aconcagua: 'Aconcagua',
+  denali: 'Denali', elbrus: 'Mount_Elbrus', matterhorn: 'Matterhorn', fuji: 'Mount_Fuji', olympus: 'Mount_Olympus', vinson: 'Vinson_Massif',
+  zugspitze: 'Zugspitze', triglav: 'Triglav', glockner: 'Grossglockner', vesuvius: 'Mount_Vesuvius', table: 'Table_Mountain', bennevis: 'Ben_Nevis',
+  maunakea: 'Mauna_Kea', kosciuszko: 'Mount_Kosciuszko', whitney: 'Mount_Whitney', maglic: 'Maglić', bjelasnica: 'Bjelašnica', jahorina: 'Jahorina',
+  olympusmons: 'Olympus_Mons',
+  nile: 'Nile', amazon: 'Amazon_River', yangtze: 'Yangtze', danube: 'Danube', volga: 'Volga', rhine: 'Rhine', thames: 'River_Thames', seine: 'Seine',
+  congo: 'Congo_River', mekong: 'Mekong', drina: 'Drina', neretva: 'Neretva', una: 'Una_(Sava)', bosna: 'Bosna_(river)', vrbas: 'Vrbas_(river)', sava: 'Sava',
+  angel: 'Angel_Falls', niagara: 'Horseshoe_Falls', victoria: 'Victoria_Falls', kravice: 'Kravica_(waterfall)', baikal: 'Lake_Baikal',
+  mariana: 'Challenger_Deep', caspian: 'Caspian_Sea', sahara: 'Sahara', hyperion: 'Hyperion_(tree)', methuselah: 'Methuselah_(tree)',
+  bluewhale: 'Blue_whale', giraffe: 'Giraffe', elephant: 'African_bush_elephant', cheetah: 'Cheetah', falcon: 'Peregrine_falcon',
+  greenland: 'Greenland_shark', hummingbird: 'Hummingbird', elephantpreg: 'African_bush_elephant', polarbear: 'Polar_bear', ostrich: 'Common_ostrich', birds: 'Bird',
+  moondist: 'Moon', sundist: 'Sun', earthdiam: 'Earth', moondiam: 'Moon', sundiam: 'Sun', jupdiam: 'Jupiter', light: 'Speed_of_light',
+  iss: 'International_Space_Station', earthage: 'Earth', universe: 'Universe', sunsurface: 'Photosphere', sunlight: 'Sunlight',
+  y_moon: 'Apollo_Lunar_Module', y_sputnik: 'Sputnik_1', y_gagarin: 'Vostok_1', y_hubble: 'Hubble_Space_Telescope', y_voyager: 'Voyager_1',
+  y_pluto: 'Pluto', y_neptune: 'Neptune', y_uranus: 'Uranus', y_wall: 'Berlin_Wall', y_ww2: null, y_columbus: 'Santa_María_(ship)',
+  y_frrev: 'Storming_of_the_Bastille', y_usind: 'United_States_Declaration_of_Independence', y_magna: 'Magna_Carta', y_gutenberg: 'Gutenberg_Bible',
+  y_constantinople: 'Walls_of_Constantinople', y_titanic: 'Titanic', y_flight: 'Wright_Flyer', y_phone: 'Telephone', y_bulb: 'Incandescent_light_bulb',
+  y_iphone: 'IPhone_(1st_generation)', y_web: 'CERN', y_google: 'Googleplex', y_youtube: 'YouTube', y_euro: 'Euro_banknotes',
+  y_chernobyl: 'Chernobyl_Nuclear_Power_Plant', y_olympics: '1896_Summer_Olympics', y_rome: 'Capitoline_Wolf', y_pyramid: 'Great_Pyramid_of_Giza',
+  y_einstein: null, y_penicillin: 'Penicillin', y_dna: 'DNA', y_bitcoin: 'Bitcoin', y_shakespeare: 'Globe_Theatre', y_mozart: 'Mozart\'s_birthplace',
+  y_ww1: null, y_sarajevo84: '1984_Winter_Olympics', y_kulin: 'Charter_of_Ban_Kulin', y_tvrtko: 'Kingdom_of_Bosnia', y_ottoman: 'Bobovac',
+  y_tram: 'Trams_in_Sarajevo', y_uni: 'University_of_Sarajevo', y_sutjeska: 'Sutjeska_National_Park', y_dayton: null, y_assassination: 'Latin_Bridge',
+  bones: 'Human_skeleton', neurons: 'Neuron', hairs: null, vessels: 'Blood_vessel', blood: 'Blood', heartday: 'Heart', dna: 'DNA',
+  secyear: null, minweek: null, pool: 'Olympic-size_swimming_pool', circ: 'Equator', un: 'Headquarters_of_the_United_Nations', langs: null,
+  bricks: 'Empire_State_Building', bible: 'King_James_Version', days30: null, greatwall: 'Great_Wall_of_China', piano: 'Piano',
+};
+
+export const cityWiki = { Split: 'Split,_Croatia', Brčko: 'Brčko_District', Santiago: 'Santiago' };
+export const countryWiki = { Georgia: 'Georgia_(country)', 'DR Congo': 'Democratic_Republic_of_the_Congo', Ireland: 'Republic_of_Ireland', Congo: 'Republic_of_the_Congo' };
