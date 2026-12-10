@@ -1,0 +1,190 @@
+/*
+VOICE: calm, crafted, a little playful; a woodblock print you can play.
+IDEA: an Edo-period print series: each question is a plate, the slider is a carved measuring rule.
+PICTURE: per-category scenes in Hokusai's manner: Prussian blue stripes, white speckle, grey horizon, aged paper.
+COLOUR and TYPE: aged paper ground, Prussian blue ink, vermilion seal accent; Shippori Mincho B1 with Zen Kaku Gothic New.
+LAYOUT: one column like a vertical print, scene on top, question cartouche, rule and actions below.
+*/
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#EAD9B4, #141E33);
+  --paper-2: light-dark(#F3EAD2, #1C2943);
+  --ink: light-dark(#1B2A4A, #EDE2C6);
+  --ink-2: light-dark(#5C4A32, #B8AD93);
+  --pru: light-dark(#1F3F72, #4F7DB8);
+  --pru-d: light-dark(#14213D, #0B1220);
+  --mid: light-dark(#3D6CA3, #2D5285);
+  --pale: light-dark(#A8C5D6, #284669);
+  --foam: light-dark(#F3ECD8, #E7DDC2);
+  --verm: light-dark(#C2452D, #E2694F);
+  --peach: light-dark(#E5B79E, #A87A62);
+  --cloud: light-dark(#F6EBD2, #22304D);
+  --horizon: light-dark(#4A4845, #070B14);
+  --on-pru: light-dark(#F3ECD8, #0B1220);
+  --display: 'Shippori Mincho B1', 'Hiragino Mincho ProN', Georgia, serif;
+  --body: 'Zen Kaku Gothic New', 'Segoe UI', system-ui, sans-serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .18 -.7 0 0 0 .45'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 -.3 0 0 0 .16'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html { background: var(--paper) }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--body); background: var(--paper) var(--grain); overflow-x: clip; -webkit-tap-highlight-color: transparent }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--verm); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+#root { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: 0 0 calc(24px + env(safe-area-inset-bottom)) }
+h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: balance; line-height: 1.12 }
+.center { min-height: 60dvh; display: grid; place-items: center; padding: 24px; text-align: center }
+
+/* Plaques: printed wooden labels */
+.plaque { min-height: 46px; padding: 10px 16px; border: 1.5px solid var(--ink); background: var(--paper-2); font-family: var(--display); font-weight: 800; font-size: 15px; box-shadow: inset 0 0 0 3px var(--paper-2), inset 0 0 0 3.6px var(--ink); transition: transform .12s }
+.plaque:active:not(:disabled) { transform: translateY(1px) }
+.plaque.primary { background: var(--pru); color: var(--on-pru); box-shadow: inset 0 0 0 3px var(--pru), inset 0 0 0 3.6px var(--on-pru) }
+.plaque.on { background: var(--verm); color: var(--foam); box-shadow: inset 0 0 0 3px var(--verm), inset 0 0 0 3.6px var(--foam) }
+.plaque:disabled { opacity: .45; cursor: default }
+.plaque.small { font-size: 14px; padding: 8px 12px }
+.plaque em { font-style: normal; font-family: var(--body); font-weight: 500; font-size: 12px; opacity: .8 }
+.plaque.wide { width: 100% }
+.ghost { width: 44px; height: 44px; border: 0; background: none; font-size: 20px }
+.link { border: 0; background: none; padding: 10px 0; font-family: var(--display); font-weight: 800; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+
+/* Bars */
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 6px 10px 0; position: sticky; top: 0; z-index: 3; background: var(--paper) var(--grain) }
+.bar-title { text-align: center; font-family: var(--display); font-weight: 800; font-size: 16px }
+.bar-score { text-align: right; font-family: var(--display); font-weight: 800; font-size: 18px; padding-right: 6px; font-variant-numeric: tabular-nums }
+
+/* Home */
+.hero { position: relative; border-bottom: 1.5px solid var(--ink) }
+.scene { display: block; width: 100%; height: auto; aspect-ratio: 360/220 }
+.vcart { position: absolute; top: 14px; left: 14px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .12em; background: var(--verm); color: var(--foam); font-family: var(--display); font-weight: 800; font-size: 20px; padding: 12px 6px; outline: 1px solid var(--foam); outline-offset: -5px }
+.lang { position: absolute; top: 12px; right: 12px; display: flex; border: 1.5px solid var(--ink); background: var(--paper-2) }
+.lang button { min-width: 44px; min-height: 36px; border: 0; background: none; font-family: var(--display); font-weight: 800; font-size: 13px }
+.lang button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.intro { padding: 22px 18px 6px }
+.intro h1 { font-size: clamp(30px, 8vw, 40px) }
+.modes { display: grid; gap: 10px; padding: 16px 18px }
+.mode { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; min-height: 64px; padding: 12px 16px; border: 1.5px solid var(--ink); background: var(--paper-2); box-shadow: inset 0 0 0 3px var(--paper-2), inset 0 0 0 3.6px var(--ink) }
+.mode.daily { background: var(--pru); color: var(--on-pru); box-shadow: inset 0 0 0 3px var(--pru), inset 0 0 0 3.6px var(--on-pru); min-height: 78px }
+.mode-main { display: grid }
+.mode-main b { font-family: var(--display); font-size: 19px }
+.mode-main small { font-size: 13px; opacity: .85 }
+.mode-side { display: grid; justify-items: end; font-size: 13px; font-family: var(--display); font-weight: 800; white-space: nowrap }
+.mode-side em { font-style: normal; font-size: 22px; line-height: 1 }
+.foot { padding: 4px 18px 10px }
+.foot details { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 10px 0; margin: 6px 0 12px }
+.foot summary { font-family: var(--display); font-weight: 800; cursor: pointer; min-height: 32px; display: flex; align-items: center }
+.foot ol { margin: 8px 0 0; padding-left: 20px; font-size: 15px }
+.foot li + li { margin-top: 6px }
+.note { font-size: 13px; color: var(--ink-2); margin: 6px 0 }
+
+/* Play */
+.progress { display: flex; justify-content: center; gap: 6px; padding: 6px 18px; min-height: 36px; align-items: center }
+.pip { width: 24px; height: 24px; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 12px; line-height: 1 }
+.pip.now { background: var(--pale) }
+.pip.hit { background: var(--pru); color: var(--on-pru) }
+.pip.miss { color: var(--verm) }
+.lives { display: flex; align-items: center; gap: 6px; font-size: 13px }
+.lives em { font-style: normal; color: var(--ink-2); margin-left: 4px }
+.seal { width: 16px; height: 16px; background: var(--verm); outline: 1px solid var(--foam); outline-offset: -3px }
+.seal.spent { background: none; border: 1.2px dashed var(--ink-2); outline: 0 }
+.speed-time { font-family: var(--display); font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums }
+.incense { height: 3px; margin: 0 18px; background: color-mix(in srgb, var(--ink) 15%, transparent) }
+.incense span { display: block; height: 100%; background: var(--verm); transition: width .2s linear }
+.stage { padding: 10px 18px 0 }
+.scene-wrap { position: relative; border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; margin: 4px }
+.stamp { position: absolute; right: 12px; top: 12px; display: grid; justify-items: center; padding: 8px 12px; transform: rotate(-6deg); animation: slam .38s cubic-bezier(.2, .9, .3, 1.3) both; font-family: var(--display); font-weight: 800 }
+.stamp b { font-size: 28px; line-height: 1 }
+.stamp span { font-size: 12px; letter-spacing: .06em }
+.stamp.hit { background: var(--verm); color: var(--foam); outline: 1.5px solid var(--foam); outline-offset: -5px }
+.stamp.miss { background: var(--paper-2); color: var(--ink); border: 1.5px solid var(--ink) }
+@keyframes slam { from { transform: rotate(-6deg) scale(1.8); opacity: 0 } to { transform: rotate(-6deg) scale(1); opacity: 1 } }
+.qcard { margin: 14px 4px 0; padding: 12px 16px; background: var(--paper-2); border: 1.5px solid var(--ink); box-shadow: inset 0 0 0 3px var(--paper-2), inset 0 0 0 3.6px var(--ink) }
+.qcard small { font-size: 13px; color: var(--ink-2) }
+.qcard h2 { font-size: clamp(20px, 5.4vw, 24px); margin-top: 2px }
+.controls { padding: 14px 22px 0 }
+.readout { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap }
+.readout output { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 6.4vw, 30px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.pot { font-size: 14px; color: var(--ink-2); white-space: nowrap }
+.pot b { font-family: var(--display); font-size: 20px; color: var(--ink) }
+.pot.armed b { color: var(--verm) }
+.hint-text { margin: 4px 0 0; padding: 8px 12px; border-left: 3px solid var(--verm); background: color-mix(in srgb, var(--paper-2) 80%, transparent); font-size: 15px; border-radius: 0 }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px }
+.actions .primary { grid-column: 1 / -1; font-size: 17px; min-height: 52px }
+.reveal .answer { display: grid }
+.answer small { font-size: 13px; color: var(--ink-2) }
+.answer strong { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 10vw, 44px); line-height: 1.05 }
+.answer span { font-size: 14px; color: var(--ink-2) }
+.fact { margin: 6px 0 14px; font-size: 15px }
+
+/* Range slider: a carved measuring rule */
+.rs { padding: 14px 0 2px; user-select: none }
+.rs-track { position: relative; height: 56px; touch-action: none; cursor: pointer }
+.rs-rail { position: absolute; left: 0; right: 0; top: 30px; height: 2px; background: var(--ink) }
+.rs-tick { position: absolute; top: 24px; width: 1px; height: 6px; background: var(--ink); transform: translateX(-.5px) }
+.rs-tick.major { top: 18px; height: 12px; width: 1.4px }
+.rs-fill { position: absolute; top: 33px; height: 10px; background: var(--pale); border: 1px solid var(--ink); border-top: 0 }
+.rs-fill::after { content: ''; position: absolute; left: 2px; right: 2px; top: 3px; height: 3px; background: var(--pru) }
+.rs-thumb { position: absolute; top: 4px; width: 44px; height: 50px; margin-left: -22px; border: 0; background: none; padding: 0; touch-action: none; cursor: grab }
+.rs-thumb span { position: absolute; left: 14px; top: 10px; width: 16px; height: 34px; background: var(--pru); border: 1.2px solid var(--pru-d); }
+.rs-thumb span::after { content: ''; position: absolute; left: 6.5px; top: 4px; bottom: 4px; width: 1px; background: var(--foam) }
+.rs-thumb:active span { background: var(--verm) }
+.rs-off .rs-thumb { cursor: default } .rs-off .rs-thumb span { opacity: .55 }
+.rs-off .rs-track { cursor: default }
+.rs-answer { position: absolute; top: 6px; bottom: 0; width: 2px; margin-left: -1px; background: var(--verm) }
+.rs-answer::before { content: ''; position: absolute; top: -4px; left: -6px; border: 7px solid transparent; border-top: 9px solid var(--verm) }
+.rs-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums }
+
+/* Result */
+.score-hero { text-align: center; padding: 14px 18px 6px }
+.score-hero small { font-size: 13px; color: var(--ink-2) }
+.score-hero strong { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(56px, 18vw, 80px); line-height: 1 }
+.glyphs { display: flex; justify-content: center; gap: 5px; margin: 14px 0 8px; flex-wrap: wrap }
+.tile { width: 26px; height: 26px; border: 1.2px solid var(--ink) }
+.tile.t1 { background: var(--pru) }
+.tile.t2 { background: var(--mid) }
+.tile.t3 { background: var(--pale) }
+.tile.tx { background: linear-gradient(45deg, transparent 46%, var(--verm) 47% 53%, transparent 54%) }
+.score-hero p { margin: 4px 0; font-size: 15px }
+.score-hero .sub, .duel-line { color: var(--ink-2) }
+.actions-col { display: grid; gap: 10px; padding: 12px 18px }
+.actions-col .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.actions-col .row:has(> :only-child) { grid-template-columns: 1fr }
+.fallback { display: grid; gap: 6px; font-size: 14px }
+.fallback textarea { min-height: 80px; padding: 8px; border: 1.5px solid var(--ink); background: var(--paper-2); font-size: 16px }
+.review { list-style: none; margin: 8px 18px 0; padding: 0; border-top: 1.5px solid var(--ink) }
+.review li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent) }
+.rv-q { font-size: 14px }
+.rv-a { font-family: var(--display); font-weight: 800; font-size: 15px; text-align: right; white-space: nowrap }
+.rv-r { font-size: 13px; color: var(--ink-2) }
+.rv-p { font-family: var(--display); font-weight: 800; text-align: right }
+.review li.miss .rv-p { color: var(--verm) }
+
+/* Packs, duel, stats */
+.lede { padding: 4px 18px; margin: 0; color: var(--ink-2); font-size: 15px }
+.pack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 18px }
+.pack { display: grid; padding: 0; border: 1.5px solid var(--ink); background: var(--paper-2); text-align: left; overflow: hidden }
+.pack span { padding: 8px 10px 10px; font-family: var(--display); font-weight: 800; font-size: 15px; line-height: 1.2; border-top: 1.5px solid var(--ink) }
+.duel-box { display: grid; gap: 10px; margin: 12px 18px; padding: 16px; border: 1.5px solid var(--ink); background: var(--paper-2) }
+.duel-box p, .duel-box label { margin: 0; font-size: 15px }
+.duel-box input { min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--ink); background: var(--paper); font-size: 18px; font-family: var(--display); font-weight: 800; letter-spacing: .04em }
+.err { color: var(--verm); font-size: 14px }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 18px }
+.stat-grid div { display: grid; padding: 10px; border: 1.5px solid var(--ink); background: var(--paper-2); text-align: center }
+.stat-grid b { font-family: var(--display); font-size: 24px; line-height: 1.1 }
+.stat-grid span { font-size: 12px; color: var(--ink-2) }
+.cal, .hist { padding: 10px 18px }
+.cal h2, .hist h2 { font-size: 22px; margin-bottom: 6px }
+.cal p { margin: 0 0 10px }
+.cal small { font-size: 13px; color: var(--ink-2) }
+.cal-row { display: grid; grid-template-columns: 8.5em 1fr 3em; gap: 10px; align-items: center; margin: 8px 0 }
+.cal-row > span { font-size: 14px }
+.cal-bar { height: 14px; border: 1.2px solid var(--ink) }
+.cal-bar span { display: block; height: 100%; background: var(--pru) }
+.cal-row b { font-family: var(--display); text-align: right }
+.hist ul { list-style: none; margin: 0; padding: 0 }
+.hist li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); font-variant-numeric: tabular-nums }
+.hist .g { letter-spacing: .12em; color: var(--pru) }
+.hist b { font-family: var(--display) }
+@media (min-width: 720px) { #root { border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); background: var(--paper) var(--grain) } }
