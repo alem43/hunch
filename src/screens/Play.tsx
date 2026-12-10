@@ -26,13 +26,16 @@ const TITLES: Record<string, string> = { daily: 'Daily', duel: 'Duel', speed: 'S
 export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const fixed = isFixed(spec.mode);
   const fixedList = useMemo(() => (fixed ? factory.round(spec.seed, FIXED_LEN, spec.mode === 'pack' ? spec.pack : 'mixed') : null), [factory, spec, fixed]);
+  // Live questions can arrive mid-game. Using the pool from when the game started
+  // keeps the generator stable; rebuilding it would restart the seeded stream and repeat questions.
+  const [livePool] = useState(live);
   const next = useMemo(() => {
     if (fixedList) { let i = 0; return () => fixedList[i++]; }
     const r = mulberry32(spec.seed);
     const stream = factory.stream(r, 'mixed', new Set());
-    const pool = live.slice();
+    const pool = livePool.slice();
     return () => (pool.length && r() < 0.25 ? pool.pop()! : stream());
-  }, [factory, spec, fixedList, live]);
+  }, [factory, spec, fixedList, livePool]);
 
   const [questions, setQuestions] = useState<Question[]>(() => [next()]);
   const [answers, setAnswers] = useState<Answer[]>([]);

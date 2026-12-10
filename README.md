@@ -114,7 +114,7 @@ This mix gives thousands of possible questions without a server.
 - **Vite** for development and builds
 - **Plain CSS** with `light-dark()` tokens; fonts are Shippori Mincho B1 and Zen Kaku Gothic New
 - **Seeded randomness** (FNV-1a hash into mulberry32), so the Daily and Duel questions are identical on every device
-- **Zero runtime dependencies** besides React
+- **Zero runtime dependencies** besides React and self-hosted Fontsource fonts
 
 ### Project structure
 
@@ -155,6 +155,7 @@ npm run dev
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint with oxlint |
+| `npm test` | Unit tests for the seeded generator, scoring, duel codes, streaks and calibration |
 | `node scripts/build-data.mjs` | Rebuild `public/data/bank.json` |
 
 ### Adding your own questions
@@ -179,7 +180,7 @@ Add an optional `f_en` field to show a fun fact after the answer is revealed.
 
 ## Deploying
 
-The game is a static site, so any static host works. On **Vercel**, import the repo and keep the defaults: the Vite preset, `npm run build`, and the `dist` output folder. Every push to `main` redeploys.
+The game is a static site, so any static host works. On **Vercel**, import the repo and keep the defaults: the Vite preset, `npm run build`, and the `dist` output folder. Every push to `main` redeploys. `vercel.json` adds the security headers (CSP, HSTS, frame and referrer rules) and long-lived caching for hashed assets. Fonts are self-hosted, so the page makes no third-party requests apart from the optional live Wikidata questions.
 
 ## Credits
 

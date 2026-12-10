@@ -1,5 +1,5 @@
 {
-  "name": "app",
+  "name": "hunch",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fontsource/shippori-mincho-b1": "^5.3.1",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -25,5 +29,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "world-countries": "^5.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
