@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
-/** Animates a number from `from` to `target` while `run` is true; log interpolation for wide-range values. */
 export function useCountUp(target: number, run: boolean, from = 0, log = false, ms = 650): number {
   const [v, setV] = useState(run && !reduced() ? from : target);
   useEffect(() => {

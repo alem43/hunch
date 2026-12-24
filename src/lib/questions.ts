@@ -21,7 +21,6 @@ export interface Question {
   label: string;
   fact?: string;
   domain: [number, number];
-  /** Era tolerance for year scoring. */
   tol?: number;
   anchor?: Hint;
 }
@@ -39,7 +38,6 @@ const FACT_PACK: Record<string, Pack> = { building: 'building', nature: 'nature'
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const CURRENT_YEAR = new Date().getFullYear();
 
-/** Round to a "nice" 1/2/5 step, down or up. */
 function nice(v: number, up: boolean): number {
   const e = Math.floor(Math.log10(v));
   const steps = [1, 2, 5, 10];
@@ -50,7 +48,6 @@ function nice(v: number, up: boolean): number {
 }
 
 export function logDomain(r: Rng, v: number): [number, number] {
-  // Answer sits at a random position between 12% and 88% of the rule
   const L = Math.log10(v), D = 2 + r() * 1.1, p = 0.12 + r() * 0.76;
   return [nice(10 ** (L - p * D), false), nice(10 ** (L + (1 - p) * D), true)];
 }
@@ -190,7 +187,6 @@ export class QuestionFactory {
     }
   }
 
-  /** A deterministic set of n questions with varied packs and no repeats. */
   round(seed: number, n: number, pack: Pack | 'mixed' = 'mixed'): Question[] {
     const r = mulberry32(seed);
     const it = this.stream(r, pack, new Set());
@@ -199,7 +195,6 @@ export class QuestionFactory {
     return pack === 'mixed' ? shuffle(r, out) : out;
   }
 
-  /** Infinite generator that avoids repeats and back-to-back packs. */
   stream(r: Rng, pack: Pack | 'mixed', seen: Set<string>): () => Question {
     const gens = this.gens(pack);
     const total = gens.reduce((s, [, w]) => s + w, 0);
@@ -221,7 +216,6 @@ export class QuestionFactory {
     };
   }
 
-  /** A related known number from the same family, or a narrowed window as a fallback. */
   anchorFor(r: Rng, q: Question): Hint {
     const ok = (v: number) => {
       if (q.kind === 'lin') return Math.abs(v - q.value) > 15 && Math.abs(v - q.value) < 400;

@@ -31,7 +31,6 @@ const UNITS: Record<string, string> = {
 };
 export const unit = (u: string) => UNITS[u] ?? '';
 
-/** Human number: full digits up to 10M, then "4.5 billion". */
 export function fmtNum(v: number, digits?: number): string {
   const abs = Math.abs(v);
   if (abs >= 1e7) {

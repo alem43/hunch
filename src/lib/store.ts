@@ -25,7 +25,7 @@ export function load(): Saved {
 }
 
 export function save(s: Saved) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
 }
 
 export function recordAnswers(s: Saved, answers: Answer[]): Saved {

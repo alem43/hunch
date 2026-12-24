@@ -8,7 +8,6 @@ export interface GameSpec {
   mode: Mode;
   seed: number;
   pack?: Pack;
-  /** Opponent's score when accepting a duel. */
   rival?: number | null;
   date?: string;
   dailyNo?: number;

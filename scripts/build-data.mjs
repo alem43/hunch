@@ -6,7 +6,6 @@ const require = createRequire(import.meta.url);
 const cities = require('all-the-cities');
 const world = require('world-countries');
 
-// World Bank population: latest year per ISO3 code
 const pop = {};
 for (const line of readFileSync(new URL('./raw/pop.csv', import.meta.url), 'utf8').split('\n').slice(1)) {
   const m = line.match(/^(?:"[^"]*"|[^,]*),([A-Z]{3}),(\d{4}),(\d+)/);
@@ -26,7 +25,6 @@ const countries = world
   }))
   .sort((a, b) => b.pop - a.pop);
 
-// Cities for distance questions: big cities, capitals of listed countries, Bosnian towns
 const picked = new Map();
 const add = (c, tier) => {
   if (picked.has(c.cityId)) return;
@@ -35,12 +33,10 @@ const add = (c, tier) => {
 };
 const famous = 'London|GB;Paris|FR;Rome|IT;Vienna|AT;Athens|GR;Moscow|RU;Prague|CZ;Warsaw|PL;Budapest|HU;Lisbon|PT;Madrid|ES;Berlin|DE;Munich|DE;Copenhagen|DK;Stockholm|SE;Oslo|NO;Helsinki|FI;Dublin|IE;Amsterdam|NL;Brussels|BE;Bern|CH;Bucharest|RO;Sofia|BG;Belgrade|RS;Zagreb|HR;Ljubljana|SI;Podgorica|ME;Skopje|MK;Istanbul|TR;Ankara|TR;Kyiv|UA;Reykjavík|IS;Barcelona|ES;Milan|IT;Venice|IT;Cairo|EG;Cape Town|ZA;Nairobi|KE;Lagos|NG;Casablanca|MA;Marrakesh|MA;Addis Ababa|ET;Dubai|AE;Riyadh|SA;Tehran|IR;Baghdad|IQ;Delhi|IN;Mumbai|IN;Kolkata|IN;Bangkok|TH;Singapore|SG;Kuala Lumpur|MY;Jakarta|ID;Manila|PH;Hanoi|VN;Beijing|CN;Shanghai|CN;Hong Kong|HK;Taipei|TW;Seoul|KR;Tokyo|JP;Osaka|JP;Sydney|AU;Melbourne|AU;Wellington|NZ;Auckland|NZ;New York City|US;Los Angeles|US;Chicago|US;Washington, D.C.|US;Miami|US;San Francisco|US;Toronto|CA;Vancouver|CA;Montreal|CA;Mexico City|MX;Havana|CU;Bogotá|CO;Lima|PE;Santiago|CL;Buenos Aires|AR;Rio de Janeiro|BR;São Paulo|BR;Anchorage|US;Honolulu|US;Saint Petersburg|RU;Karachi|PK;Dhaka|BD;Split|HR;Dubrovnik|HR;Trieste|IT;Salzburg|AT'.split(';').map((x) => x.split('|'));
 for (const [n, cc] of famous) { const c = cities.filter((x) => x.name === n && x.country === cc).sort((a, b) => b.population - a.population)[0]; if (c) add(c, 1); else console.warn('missing city', n, cc); }
-// Drop cities that share a name (keeps questions unambiguous)
 const nameCount = {};
 for (const c of picked.values()) nameCount[c.en] = (nameCount[c.en] || 0) + 1;
 const cityList = [...picked.values()].filter((c) => nameCount[c.en] === 1);
 
-// Elements: well-known, solid at room temperature, with melting point and density
 const pt = JSON.parse(readFileSync(new URL('./raw/pt.json', import.meta.url), 'utf8')).elements;
 const elements = pt
   .filter((e) => elementBs[e.name] && e.melt && e.density && e.phase === 'Solid')

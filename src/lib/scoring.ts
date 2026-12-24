@@ -1,6 +1,5 @@
 import type { Question } from './questions';
 
-/** Points a range would earn if it contains the answer (1–100). */
 export function potential(q: Pick<Question, 'kind' | 'tol'>, lo: number, hi: number): number {
   const w = q.kind === 'log' ? Math.log10(hi / lo) : (hi - lo) / (q.tol ?? 100);
   if (w >= 1) return 1;
@@ -29,7 +28,6 @@ export function judge(q: Question, lo: number, hi: number, hint: boolean, double
   return { qid: q.id, lo, hi, hit, potential: pot, points, hint, double, timeout };
 }
 
-/** Share glyph per answer: tight hit, medium hit, wide hit, miss. */
 export function glyph(a: Answer): string {
   if (!a.hit) return '×';
   if (a.potential >= 70) return '■';

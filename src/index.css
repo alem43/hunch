@@ -1,10 +1,3 @@
-/*
-VOICE: bold, confident, a little playful; a quiz poster.
-IDEA: a split poster: one half paper with the question set large, the other a solid slab of Prussian blue with the controls.
-PICTURE: the question itself, set huge on paper; colour-block topic tiles.
-COLOUR and TYPE: paper, Prussian blue, cream, vermilion for the one action; Shippori Mincho B1 headings, Zen Kaku Gothic New text.
-LAYOUT: two halves on desktop (question, panel); stacked on phones.
-*/
 :root {
   color-scheme: light dark;
   --paper: light-dark(#ECDDBC, #121A2C);
@@ -40,7 +33,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .center { min-height: 60dvh; display: grid; place-items: center; text-align: center; padding: 24px }
 .note { font-size: 13px; color: var(--ink-2); margin: 12px 0 0 }
 
-/* Buttons (paper context) */
 .btn { min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--ink); background: transparent; font-family: var(--display); font-weight: 800; font-size: 15px; transition: background .15s, transform .1s, color .15s }
 .btn:hover:not(:disabled) { background: var(--paper-2) }
 .btn:active:not(:disabled) { transform: translateY(1px) }
@@ -52,7 +44,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .ghost { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; color: inherit }
 .link { border: 0; background: none; padding: 10px 0; font-family: var(--display); font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; color: inherit }
 
-/* Split layout */
 .split { position: relative; display: grid; min-height: 100dvh }
 .split-media { position: relative; background: var(--panel-2); overflow: hidden; min-height: 40dvh }
 .split-media.typeset { background: var(--paper); min-height: auto; display: grid; align-items: end; padding: var(--pad) }
@@ -61,7 +52,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .type-q small { display: block; font-size: 14px; color: var(--verm); font-weight: 500; margin-bottom: 10px }
 .type-q h2 { font-size: clamp(32px, 4.8vw, 64px); color: var(--ink); max-width: 16ch }
 
-/* Stamp */
 .stamp { position: absolute; right: 22px; top: 22px; z-index: 2; display: grid; justify-items: center; padding: 12px 16px; transform: rotate(-6deg); animation: slam .38s cubic-bezier(.2, .9, .3, 1.3) both; font-family: var(--display); font-weight: 800 }
 .stamp b { font-size: 36px; line-height: 1 }
 .stamp span { font-size: 12px; letter-spacing: .04em }
@@ -71,7 +61,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 @keyframes fade { from { opacity: 0 } }
 @keyframes slam { from { transform: rotate(-6deg) scale(1.5); opacity: 0 } }
 
-/* Panel contents */
 .pbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: 0 -10px }
 .pbar-title { text-align: center; font-family: var(--display); font-weight: 800; font-size: 16px; color: var(--cream-2) }
 .pbar-score { text-align: right; font-family: var(--display); font-weight: 800; font-size: 22px; padding-right: 10px; font-variant-numeric: tabular-nums }
@@ -114,7 +103,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .answer span { font-size: 14px; color: var(--cream-2) }
 .fact { margin: 8px 0 18px; font-size: 16px; max-width: 52ch }
 
-/* Range slider: a carved measuring rule (paper colours by default, cream inside the panel) */
 .rs { --rs-ink: var(--ink); --rs-sub: var(--ink-2); --rs-thumb: var(--pru); --rs-line: var(--paper); padding: 16px 0 2px; user-select: none }
 .split-panel .rs { --rs-ink: var(--cream); --rs-sub: var(--cream-2); --rs-thumb: var(--cream); --rs-line: #1F3F72 }
 .rs-track { position: relative; height: 60px; touch-action: none; cursor: pointer }
@@ -134,7 +122,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .rs-answer::before { content: ''; position: absolute; top: -4px; left: -7px; border: 8px solid transparent; border-top: 10px solid var(--verm-2) }
 .rs-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--rs-sub); font-variant-numeric: tabular-nums }
 
-/* Home */
 .split-home .hero { display: grid; min-height: 100dvh }
 .hero-media { position: relative; min-height: 38dvh; background: var(--paper) }
 .collage-type { position: absolute; inset: 0; display: grid; align-content: end; padding: var(--pad) }
@@ -180,7 +167,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .rules li::before { content: counter(r); font-family: var(--display); font-weight: 800; color: var(--verm); font-size: 24px; line-height: 1.1 }
 .rules b { font-family: var(--display) }
 
-/* Result */
 .result .score-col { justify-content: flex-start }
 .score-hero { padding: 24px 0 6px }
 .score-hero small { font-size: 13px; color: var(--cream-2) }
@@ -211,7 +197,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .rv-a { font-family: var(--display); font-weight: 800; font-size: 14px; text-align: right; white-space: nowrap }
 .review li.miss .rv-p { color: var(--verm) }
 
-/* Duel and stats (paper pages with a blue band) */
 .duel, .stats { min-height: 100dvh }
 .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px calc(var(--pad) - 10px); background: var(--panel); color: var(--cream); position: sticky; top: 0; z-index: 4 }
 .bar-title { text-align: center; font-family: var(--display); font-weight: 800; font-size: 17px }
@@ -241,7 +226,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .hist .g { letter-spacing: .12em; color: var(--pru) }
 .hist b { font-family: var(--display) }
 
-/* Desktop: two halves */
 @media (min-width: 980px) {
   .split { grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr) }
   .split-media { position: sticky; top: 0; height: 100dvh }
@@ -266,7 +250,6 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
   .controls { padding-top: 22px }
 }
 
-/* Motion: short, eased, one idea per moment */
 @keyframes rise { from { opacity: 0; transform: translateY(12px) } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px) } }
 @keyframes pop { from { opacity: 0; transform: scale(.5) } }

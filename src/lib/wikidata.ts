@@ -3,9 +3,6 @@ import { logDomain } from './questions';
 import type { Pack } from './i18n';
 import { type Rng, shuffle } from './rng';
 
-// Live questions from Wikidata. Only works where the page may make network requests
-// (a normal host such as Vercel); in sandboxed previews the request fails and the bank is used.
-
 const ENDPOINT = 'https://query.wikidata.org/sparql?format=json&query=';
 
 interface Spec { pack: Pack; unit: 'm' | 'km'; text: (n: string) => string; sparql: string; div?: number }

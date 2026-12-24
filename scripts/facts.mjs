@@ -1,6 +1,3 @@
-// Curated, well-established facts. k: 'n' number (log scale), 'y' year (linear).
-// t: question template (height|elev|length|built) built from n_en/n_bs; otherwise q_en/q_bs.
-// ba: 1 → part of the Bosnia pack.
 const H = (id, n_en, n_bs, v, scene = 'tower', extra = {}) => ({ id, cat: 'building', scene, k: 'n', t: 'height', u: 'm', n_en, n_bs, v, ...extra });
 const B = (id, n_en, n_bs, v, extra = {}) => ({ id, cat: 'history', scene: 'scroll', k: 'y', t: 'built', u: '', n_en, n_bs, v, ...extra });
 const E = (id, n_en, n_bs, v, extra = {}) => ({ id, cat: 'nature', scene: 'peak', k: 'n', t: 'elev', u: 'm', n_en, n_bs, v, ...extra });
@@ -9,7 +6,6 @@ const Y = (id, q_en, q_bs, n_en, n_bs, v, extra = {}) => ({ id, cat: 'history', 
 const N = (id, cat, scene, u, q_en, q_bs, n_en, n_bs, v, extra = {}) => ({ id, cat, scene, k: 'n', u, q_en, q_bs, n_en, n_bs, v, ...extra });
 
 export const facts = [
-  // Buildings and structures — height in metres
   H('burj', 'the Burj Khalifa', 'Burj Khalifa', 828, 'tower', { f_en: 'It has held the title of tallest building on Earth since 2010.', f_bs: 'Najviša je zgrada na svijetu od 2010.' }),
   H('eiffel', 'the Eiffel Tower', 'Eiffelov toranj', 330, 'lattice', { f_en: 'Built for the 1889 World Fair, it was meant to stand for only 20 years.', f_bs: 'Izgrađen za Svjetsku izložbu 1889, trebao je stajati samo 20 godina.' }),
   H('empire', 'the Empire State Building, to the tip of its antenna', 'Empire State Building, do vrha antene', 443),
@@ -41,7 +37,6 @@ export const facts = [
   H('ggb', 'the towers of the Golden Gate Bridge', 'stubovi mosta Golden Gate', 227, 'bridge'),
   H('starimost', 'the arch of the Old Bridge in Mostar above the river', 'luk Starog mosta iznad Neretve', 24, 'bridge', { ba: 1, f_en: 'Divers have been jumping from it for centuries; the tradition is recorded as far back as 1664.', f_bs: 'S njega se skače stoljećima; tradicija je zabilježena još 1664.' }),
 
-  // Years built / completed
   B('b_eiffel', 'the Eiffel Tower', 'Eiffelov toranj', 1889),
   B('b_empire', 'the Empire State Building', 'Empire State Building', 1931),
   B('b_liberty', 'the Statue of Liberty', 'Kip slobode', 1886),
@@ -62,7 +57,6 @@ export const facts = [
   B('b_chunnel', 'the Channel Tunnel', 'tunel ispod La Manchea', 1994),
   B('b_pisa', 'the Leaning Tower of Pisa', 'Kosi toranj u Pisi', 1372),
 
-  // Mountains — elevation in metres
   E('everest', 'Mount Everest', 'Mount Everest', 8849, { f_en: 'Its summit rock is marine limestone: it was once the floor of an ocean.', f_bs: 'Stijena na vrhu je morski krečnjak: nekad je bila dno okeana.' }),
   E('k2', 'K2', 'K2', 8611),
   E('kangch', 'Kangchenjunga', 'Kangčendženga', 8586),
@@ -89,7 +83,6 @@ export const facts = [
   E('jahorina', 'Jahorina', 'Jahorina', 1916, { ba: 1 }),
   N('olympusmons', 'space', 'moon', 'm', 'How high does Olympus Mons on Mars rise?', 'Koliko se visoko diže Olympus Mons na Marsu?', 'Olympus Mons', 'Olympus Mons', 21900),
 
-  // Rivers — length in km
   R('nile', 'the Nile', 'Nil', 6650),
   R('amazon', 'the Amazon', 'Amazon', 6400, { f_en: 'It carries about a fifth of all river water that reaches the oceans.', f_bs: 'Nosi oko petine sve riječne vode koja stiže u okeane.' }),
   R('yangtze', 'the Yangtze', 'Jangce', 6300),
@@ -107,7 +100,6 @@ export const facts = [
   R('vrbas', 'the Vrbas', 'Vrbas', 235, { ba: 1 }),
   R('sava', 'the Sava', 'Sava', 990, { ba: 1 }),
 
-  // Other nature
   N('angel', 'nature', 'fall', 'm', 'How tall is Angel Falls, the highest waterfall on Earth?', 'Koliko je visok Salto Angel, najviši vodopad na svijetu?', 'Angel Falls', 'Salto Angel', 979),
   N('niagara', 'nature', 'fall', 'm', 'How tall is the Horseshoe Falls at Niagara?', 'Koliko je visok vodopad Horseshoe na Nijagari?', 'Niagara Falls', 'Nijagarini slapovi', 51),
   N('victoria', 'nature', 'fall', 'm', 'How tall is Victoria Falls?', 'Koliko su visoki Viktorijini slapovi?', 'Victoria Falls', 'Viktorijini slapovi', 108),
@@ -119,7 +111,6 @@ export const facts = [
   N('hyperion', 'nature', 'tree', 'm', 'How tall is Hyperion, the tallest known living tree?', 'Koliko je visok Hyperion, najviše poznato živo drvo?', 'Hyperion', 'Hyperion', 116),
   N('methuselah', 'nature', 'tree', 'years', 'How old is Methuselah, one of the oldest known trees?', 'Koliko je star Metuzalem, jedno od najstarijih poznatih stabala?', 'Methuselah', 'Metuzalem', 4850),
 
-  // Animals
   N('bluewhale', 'animal', 'sea', 'm', 'How long can a blue whale grow?', 'Koliko dug može narasti plavi kit?', 'blue whale', 'plavi kit', 30, { f_en: 'Its heart alone is about the size of a small car.', f_bs: 'Samo njegovo srce veliko je otprilike kao mali automobil.' }),
   N('giraffe', 'animal', 'crane', 'm', 'How tall can a male giraffe stand?', 'Koliko visok može biti mužjak žirafe?', 'giraffe', 'žirafa', 5.5),
   N('elephant', 'animal', 'crane', 'kg', 'How much does an adult male African elephant weigh?', 'Koliko teži odrasli mužjak afričkog slona?', 'African elephant', 'afrički slon', 6000),
@@ -132,7 +123,6 @@ export const facts = [
   N('ostrich', 'animal', 'crane', 'kmh', 'How fast can an ostrich run?', 'Koliko brzo može trčati noj?', 'ostrich', 'noj', 70),
   N('birds', 'animal', 'crane', '', 'How many bird species are there on Earth?', 'Koliko vrsta ptica postoji na Zemlji?', 'bird species', 'vrste ptica', 11000),
 
-  // Space
   N('moondist', 'space', 'moon', 'km', 'How far is the Moon from Earth, on average?', 'Koliko je Mjesec prosječno udaljen od Zemlje?', 'Earth to Moon', 'Zemlja–Mjesec', 384400, { f_en: 'All the other planets of the solar system would fit in that gap.', f_bs: 'Sve ostale planete Sunčevog sistema stale bi u taj razmak.' }),
   N('sundist', 'space', 'moon', 'km', 'How far is the Sun from Earth, on average?', 'Koliko je Sunce prosječno udaljeno od Zemlje?', 'Earth to Sun', 'Zemlja–Sunce', 149600000),
   N('earthdiam', 'space', 'moon', 'km', 'What is the diameter of the Earth?', 'Koliki je prečnik Zemlje?', 'Earth', 'Zemlja', 12742),
@@ -154,7 +144,6 @@ export const facts = [
   Y('y_neptune', 'In what year was Neptune discovered?', 'Koje godine je otkriven Neptun?', 'Neptune discovered', 'otkriće Neptuna', 1846, { scene: 'moon' }),
   Y('y_uranus', 'In what year was Uranus discovered?', 'Koje godine je otkriven Uran?', 'Uranus discovered', 'otkriće Urana', 1781, { scene: 'moon' }),
 
-  // History — years
   Y('y_wall', 'In what year did the Berlin Wall fall?', 'Koje godine je pao Berlinski zid?', 'fall of the Berlin Wall', 'pad Berlinskog zida', 1989),
   Y('y_ww2', 'In what year did the Second World War end?', 'Koje godine je završio Drugi svjetski rat?', 'end of WWII', 'kraj Drugog svjetskog rata', 1945),
   Y('y_columbus', 'In what year did Columbus first reach the Americas?', 'Koje godine je Kolumbo prvi put stigao do Amerike?', 'Columbus reaches America', 'Kolumbo stiže u Ameriku', 1492),
@@ -183,7 +172,6 @@ export const facts = [
   Y('y_shakespeare', 'In what year was Shakespeare born?', 'Koje godine je rođen Shakespeare?', 'Shakespeare born', 'rođenje Shakespearea', 1564),
   Y('y_mozart', 'In what year was Mozart born?', 'Koje godine je rođen Mozart?', 'Mozart born', 'rođenje Mozarta', 1756),
   Y('y_ww1', 'In what year did the First World War begin?', 'Koje godine je počeo Prvi svjetski rat?', 'start of WWI', 'početak Prvog svjetskog rata', 1914),
-  // Bosnia history
   Y('y_sarajevo84', 'In what year did Sarajevo host the Winter Olympics?', 'Koje godine je Sarajevo bilo domaćin Zimskih olimpijskih igara?', 'Sarajevo Olympics', 'Olimpijada u Sarajevu', 1984, { ba: 1, f_en: 'Vučko the wolf was the mascot.', f_bs: 'Maskota je bio vuk Vučko.' }),
   Y('y_kulin', 'In what year was the Charter of Ban Kulin written?', 'Koje godine je napisana Povelja Kulina bana?', 'Charter of Ban Kulin', 'Povelja Kulina bana', 1189, { ba: 1 }),
   Y('y_tvrtko', 'In what year was Tvrtko I crowned the first King of Bosnia?', 'Koje godine je Tvrtko I okrunjen za prvog bosanskog kralja?', 'Tvrtko crowned', 'krunisanje Tvrtka I', 1377, { ba: 1 }),
@@ -194,7 +182,6 @@ export const facts = [
   Y('y_dayton', 'In what year was the Dayton Agreement signed?', 'Koje godine je potpisan Dejtonski sporazum?', 'Dayton Agreement', 'Dejtonski sporazum', 1995, { ba: 1 }),
   Y('y_assassination', 'In what year was Archduke Franz Ferdinand assassinated in Sarajevo?', 'Koje godine je u Sarajevu ubijen nadvojvoda Franz Ferdinand?', 'Sarajevo assassination', 'Sarajevski atentat', 1914, { ba: 1 }),
 
-  // Human body and science
   N('bones', 'science', 'flask', '', 'How many bones are in an adult human body?', 'Koliko kostiju ima odrasli čovjek?', 'bones in the body', 'kosti u tijelu', 206),
   N('neurons', 'science', 'flask', '', 'How many neurons are in the human brain?', 'Koliko neurona ima ljudski mozak?', 'neurons', 'neuroni', 86000000000),
   N('hairs', 'science', 'flask', '', 'How many hairs are on a typical human head?', 'Koliko vlasi ima prosječna ljudska glava?', 'hairs on a head', 'vlasi na glavi', 100000),
@@ -203,7 +190,6 @@ export const facts = [
   N('heartday', 'science', 'flask', '', 'How many times does a human heart beat in a day?', 'Koliko puta dnevno otkuca ljudsko srce?', 'heartbeats a day', 'otkucaji dnevno', 100000),
   N('dna', 'science', 'flask', 'm', 'How long is the DNA in one human cell, stretched out?', 'Koliko je duga DNK iz jedne ljudske ćelije kad se ispruži?', 'DNA in a cell', 'DNK u ćeliji', 2),
 
-  // Fermi and everyday estimates
   N('secyear', 'fermi', 'abacus', '', 'How many seconds are there in a year?', 'Koliko sekundi ima jedna godina?', 'seconds in a year', 'sekunde u godini', 31536000),
   N('minweek', 'fermi', 'abacus', '', 'How many minutes are there in a week?', 'Koliko minuta ima jedna sedmica?', 'minutes in a week', 'minute u sedmici', 10080),
   N('pool', 'fermi', 'abacus', 'l', 'How many litres of water fill an Olympic swimming pool?', 'Koliko litara vode stane u olimpijski bazen?', 'Olympic pool', 'olimpijski bazen', 2500000),
