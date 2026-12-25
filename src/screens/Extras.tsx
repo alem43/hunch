@@ -97,7 +97,7 @@ export function About({ onBack }: { onBack: () => void }) {
             <li>There are no accounts, cookies, analytics or ads.</li>
             <li>Your scores, streaks and answers are saved only in your browser&rsquo;s local storage, under the key <b>hunch:v1</b>. They are never sent to us. Clear your browser&rsquo;s site data to delete them.</li>
             <li>When you start an Endless or Speed game, your browser asks Wikidata (run by the Wikimedia Foundation in the United States) for facts about buildings, mountains and rivers, to mix in live questions. Nothing is requested before that. Wikimedia receives your IP address and browser details with that request, under its own privacy policy. The request contains no game data.</li>
-            <li>The site is hosted by Vercel, which receives your IP address and browser details when you open it and keeps request logs ([TODO: Vercel log retention]).</li>
+            <li>The site is hosted by Vercel, which receives your IP address and browser details when you open it and keeps request logs for as long as its <a href="https://vercel.com/legal/privacy-notice">privacy notice</a> describes. Vercel is certified under the EU-US Data Privacy Framework.</li>
             <li>The legal basis is our legitimate interest in running the game (GDPR Art. 6(1)(f)). You can ask for access to or deletion of data about you, or object, by email. You can also complain to a data protection authority: in Bosnia and Herzegovina, the Personal Data Protection Agency; in the EU, the authority where you live.</li>
           </ul>
         </section>
@@ -107,7 +107,7 @@ export function About({ onBack }: { onBack: () => void }) {
             <li>Population data &copy; World Bank, licensed under <a href="https://datacatalog.worldbank.org/public-licenses">CC BY 4.0</a>.</li>
             <li>City coordinates &copy; <a href="https://www.geonames.org/">GeoNames</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via all-the-cities.</li>
             <li>Country areas from <a href="https://github.com/mledoze/countries">mledoze/countries</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</li>
-            <li>Element data from <a href="https://github.com/Bowserinator/Periodic-Table-JSON">Periodic-Table-JSON</a> [TODO: licence].</li>
+            <li>Element data from <a href="https://github.com/Bowserinator/Periodic-Table-JSON">Periodic-Table-JSON</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</li>
             <li>Live questions from <a href="https://www.wikidata.org/">Wikidata</a>, CC0. Facts checked against Wikipedia.</li>
           </ul>
         </section>
