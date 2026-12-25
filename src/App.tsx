@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Home from './screens/Home';
 import Play from './screens/Play';
 import Result from './screens/Result';
-import { Duel, Stats } from './screens/Extras';
+import { About, Duel, Stats } from './screens/Extras';
 import { type Bank, type Question, QuestionFactory } from './lib/questions';
 import type { Pack } from './lib/i18n';
 import { type GameResult, type GameSpec, parseDuel } from './lib/game';
@@ -12,7 +12,7 @@ import { dailyNumber, hashStr, localDate, mulberry32, randomSeed } from './lib/r
 import { loadLive } from './lib/wikidata';
 
 type Screen =
-  | { name: 'home' } | { name: 'stats' } | { name: 'duel'; incoming?: string }
+  | { name: 'home' } | { name: 'stats' } | { name: 'about' } | { name: 'duel'; incoming?: string }
   | { name: 'play'; spec: GameSpec; key: number } | { name: 'result'; result: GameResult };
 
 const duelFromHash = (): Screen | null => {
@@ -69,7 +69,10 @@ export default function App() {
         onSpeed={() => start({ mode: 'speed', seed: randomSeed() })}
         onDuel={() => setScreen({ name: 'duel' })}
         onPack={(p: Pack) => start({ mode: 'pack', pack: p, seed: randomSeed() })}
-        onStats={() => setScreen({ name: 'stats' })} />;
+        onStats={() => setScreen({ name: 'stats' })}
+        onAbout={() => setScreen({ name: 'about' })} />;
+    case 'about':
+      return <About onBack={() => setScreen({ name: 'home' })} />;
     case 'stats':
       return <Stats saved={saved} onBack={() => setScreen({ name: 'home' })} />;
     case 'duel':

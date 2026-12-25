@@ -198,6 +198,11 @@ h1, h2 { font-family: var(--display); font-weight: 800; margin: 0; text-wrap: ba
 .review li.miss .rv-p { color: var(--verm) }
 
 .duel, .stats { min-height: 100dvh }
+.about section { display: grid; gap: 12px; align-content: start }
+.about h2 { font-size: 28px }
+.about p, .about li { margin: 0; font-size: 15px; color: var(--ink) }
+.about ul { margin: 0; padding-left: 20px; display: grid; gap: 8px }
+.link-btn { padding: 0; border: 0; background: none; font-size: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px }
 .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px calc(var(--pad) - 10px); background: var(--panel); color: var(--cream); position: sticky; top: 0; z-index: 4 }
 .bar-title { text-align: center; font-family: var(--display); font-weight: 800; font-size: 17px }
 .duel-grid, .stats-grid { display: grid; gap: 24px; padding: 28px var(--pad); max-width: 1180px; margin: 0 auto }

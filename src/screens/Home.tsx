@@ -14,6 +14,7 @@ interface Props {
   onDuel: () => void;
   onPack: (p: Pack) => void;
   onStats: () => void;
+  onAbout: () => void;
 }
 
 function PackTile({ pack, i, onPick }: { pack: Pack; i: number; onPick: (p: Pack) => void }) {
@@ -91,7 +92,7 @@ export default function Home(p: Props) {
             <li><span><b>Narrow pays.</b> A tighter range wins up to 100 points. If the answer falls outside, you get nothing.</span></li>
             <li><span><b>Two tools.</b> A hint shows a related number for 30% of the points. Once a game, double down: twice the points, or minus 50.</span></li>
           </ol>
-          <p className="note">Data from the World Bank, GeoNames, the mledoze country dataset and Wikipedia. Facts checked against Wikipedia.</p>
+          <p className="note">Data from the World Bank, GeoNames, the mledoze country dataset and Wikipedia. Facts checked against Wikipedia. <button type="button" className="link-btn" onClick={p.onAbout}>Privacy and credits</button></p>
         </div>
       </section>
     </main>

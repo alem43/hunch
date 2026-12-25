@@ -82,3 +82,36 @@ export function Stats({ saved, onBack }: { saved: Saved; onBack: () => void }) {
     </main>
   );
 }
+
+const CONTACT = 'begunicalem6@gmail.com';
+
+export function About({ onBack }: { onBack: () => void }) {
+  return (
+    <main className="stats about">
+      <Bar onBack={onBack} title="Privacy and credits" />
+      <div className="stats-grid">
+        <section>
+          <h2>Privacy</h2>
+          <p>Hunch is run by Alem Begunić, Tešanj, Bosnia and Herzegovina. Contact: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+          <ul>
+            <li>There are no accounts, cookies, analytics or ads.</li>
+            <li>Your scores, streaks and answers are saved only in your browser&rsquo;s local storage, under the key <b>hunch:v1</b>. They are never sent to us. Clear your browser&rsquo;s site data to delete them.</li>
+            <li>To mix in live questions, your browser asks Wikidata (run by the Wikimedia Foundation in the United States) for facts about buildings, mountains and rivers. Wikimedia receives your IP address and browser details with that request, under its own privacy policy. The request contains no game data.</li>
+            <li>The site is hosted by Vercel, which receives your IP address and browser details when you open it and keeps request logs ([TODO: Vercel log retention]).</li>
+            <li>The legal basis is our legitimate interest in running the game (GDPR Art. 6(1)(f)). You can ask for access to or deletion of data about you, or object, by email. You can also complain to a data protection authority: in Bosnia and Herzegovina, the Personal Data Protection Agency; in the EU, the authority where you live.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul>
+            <li>Population data &copy; World Bank, licensed under <a href="https://datacatalog.worldbank.org/public-licenses">CC BY 4.0</a>.</li>
+            <li>City coordinates &copy; <a href="https://www.geonames.org/">GeoNames</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via all-the-cities.</li>
+            <li>Country areas from <a href="https://github.com/mledoze/countries">mledoze/countries</a>, licensed under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</li>
+            <li>Element data from <a href="https://github.com/Bowserinator/Periodic-Table-JSON">Periodic-Table-JSON</a> [TODO: licence].</li>
+            <li>Live questions from <a href="https://www.wikidata.org/">Wikidata</a>, CC0. Facts checked against Wikipedia.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  );
+}
