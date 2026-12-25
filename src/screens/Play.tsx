@@ -26,13 +26,13 @@ const TITLES: Record<string, string> = { daily: 'Daily', duel: 'Duel', speed: 'S
 export default function Play({ spec, factory, live, onDone, onQuit }: Props) {
   const fixed = isFixed(spec.mode);
   const fixedList = useMemo(() => (fixed ? factory.round(spec.seed, FIXED_LEN, spec.mode === 'pack' ? spec.pack : 'mixed') : null), [factory, spec, fixed]);
-  const [livePool] = useState(live);
+  const [livePool] = useState<Question[]>(() => live.slice());
+  useEffect(() => { if (livePool.length === 0 && live.length) livePool.push(...live); }, [live, livePool]);
   const next = useMemo(() => {
     if (fixedList) { let i = 0; return () => fixedList[i++]; }
     const r = mulberry32(spec.seed);
     const stream = factory.stream(r, 'mixed', new Set());
-    const pool = livePool.slice();
-    return () => (pool.length && r() < 0.25 ? pool.pop()! : stream());
+    return () => (livePool.length && r() < 0.25 ? livePool.pop()! : stream());
   }, [factory, spec, fixedList, livePool]);
 
   const [questions, setQuestions] = useState<Question[]>(() => [next()]);

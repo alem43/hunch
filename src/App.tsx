@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Home from './screens/Home';
 import Play from './screens/Play';
 import Result from './screens/Result';
@@ -30,7 +30,6 @@ export default function App() {
   useEffect(() => { save(saved); }, [saved]);
   useEffect(() => {
     fetch('./data/bank.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then(setBank).catch(() => setError(true));
-    loadLive(mulberry32(randomSeed())).then(setLive).catch(() => {});
     const onHash = () => { const s = duelFromHash(); if (s) setScreen(s); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -38,7 +37,14 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
 
   const factory = useMemo(() => (bank ? new QuestionFactory(bank) : null), [bank]);
-  const start = (spec: GameSpec) => setScreen({ name: 'play', spec, key: Date.now() });
+  const liveRequested = useRef(false);
+  const start = (spec: GameSpec) => {
+    if ((spec.mode === 'endless' || spec.mode === 'speed') && !liveRequested.current) {
+      liveRequested.current = true;
+      loadLive(mulberry32(randomSeed())).then(setLive).catch(() => {});
+    }
+    setScreen({ name: 'play', spec, key: Date.now() });
+  };
   const today = localDate();
   const dailySpec = (): GameSpec => ({ mode: 'daily', seed: hashStr(`hunch-daily-${today}`), date: today, dailyNo: dailyNumber() });
 
